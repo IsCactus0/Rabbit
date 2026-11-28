@@ -1,0 +1,28 @@
+:root{font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#eceef0;background:#111317;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh}
+.shell{max-width:1160px;margin:0 auto;padding:0 30px}
+.header{height:84px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #292c33}
+.brand{font-size:16px;font-weight:700;letter-spacing:-.025em;display:flex;align-items:center;gap:12px}
+.brand-mark{display:grid;place-items:center;width:32px;height:32px;flex:none;background:#30343b;border-radius:9px}
+.brand-mark img{display:block;width:22px;height:22px;filter:brightness(0) invert(1)}
+.brand-muted{font-weight:400;color:#959ca8}.header-right{display:flex;align-items:center;gap:9px;color:#adb3bd;font-size:12px}
+.indicator{width:7px;height:7px;border:1px solid #999fa8;border-radius:50%;background:transparent}.indicator.connected{background:#d5d9dd}
+main{padding:52px 0 30px}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.eyebrow{font-size:11px;letter-spacing:.17em;color:#9ba1aa;font-weight:650;margin:0 0 14px}
+h1{font-size:32px;line-height:1.1;margin:0;font-weight:620;letter-spacing:-.04em}.description{color:#9da3ad;margin:13px 0 0;font-size:14px}
+.timestamp{text-align:right;color:#9ba1aa;font-size:12px;line-height:1.8}.refresh-note{display:block;color:#777f8a}
+.status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:20px}
+.tile,.panel{background:#1a1d22;border:1px solid #30343c;border-radius:13px}.tile{min-height:145px;padding:22px;display:flex;flex-direction:column;align-items:flex-start}
+.tile-label{font-size:12px;color:#9da3ad}.tile strong{font-size:23px;letter-spacing:-.035em;font-weight:600;margin:19px 0 9px;line-height:1.1;overflow-wrap:anywhere}
+.tile small{font-size:11px;color:#8a929d;line-height:1.3}
+.panel{padding:24px;margin-bottom:20px}.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:27px}
+h2{font-size:16px;font-weight:650;margin:0 0 7px;letter-spacing:-.015em}.panel-heading p{color:#929aa4;font-size:12px;margin:0}
+.pill{border:1px solid #414650;padding:7px 11px;border-radius:40px;font-size:10px;color:#a9b0b9}
+.resource-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.resource-heading{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#bec3ca;margin-bottom:15px}.resource-heading strong{color:#ededed;font-weight:600;font-variant-numeric:tabular-nums}
+.meter{height:7px;border-radius:20px;background:#353a43;overflow:hidden}.meter span{display:block;height:100%;width:0;background:#ced2d8;border-radius:20px;transition:width .3s ease}.resource small{display:block;color:#89909b;font-size:11px;margin-top:13px}
+button{background:#2b2f37;color:#e3e6ea;border:1px solid #434852;border-radius:8px;padding:8px 12px;font:inherit;font-size:12px;cursor:pointer}button:hover{background:#363b43}button:focus-visible{outline:2px solid #d0d5db;outline-offset:2px}
+.log-message{font-size:12px;color:#b7bec6;margin:-8px 0 12px}.log-view{min-height:120px;max-height:325px;overflow:auto;margin:0;background:#111317;border:1px solid #30343c;border-radius:9px;padding:15px 17px;color:#c9cdd3;font-size:11px;line-height:1.85;white-space:pre-wrap;word-break:break-word}
+.footnote{font-size:11px;color:#89919a;margin:15px 0 0}footer{font-size:11px;color:#727983;padding-top:20px}
+@media(max-width:850px){.status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-grid{grid-template-columns:1fr;gap:25px}.tile{min-height:130px}}
+@media(max-width:560px){.shell{padding:0 16px}.header{height:70px}.header-right{font-size:11px}.page-heading{display:block;margin-bottom:27px}.timestamp{margin-top:16px;text-align:left}.refresh-note{display:inline;margin-left:9px}h1{font-size:28px}.status-grid{gap:9px}.tile{min-height:128px;padding:15px}.tile strong{font-size:20px}.panel{padding:17px}.panel-heading{align-items:flex-start}.pill{display:none}}

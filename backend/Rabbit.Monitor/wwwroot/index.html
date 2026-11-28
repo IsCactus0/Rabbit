@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Rabbit / Monitor</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="alternate icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"><img src="/favicon.svg" alt="" width="22" height="22"></span><span>Rabbit <span class="brand-muted">/ Monitor</span></span></div>
+      <div class="header-right"><span class="indicator" id="connectionDot"></span><span id="connectionText">Connecting…</span></div>
+    </header>
+
+    <main>
+      <div class="page-heading">
+        <div><p class="eyebrow">OPERATIONS</p><h1>Server overview</h1><p class="description">Read-only system and application diagnostics.</p></div>
+        <div class="timestamp">Last updated <span id="updated">—</span><span class="refresh-note">Auto-refresh every 5 seconds</span></div>
+      </div>
+
+      <section class="status-grid" aria-label="Service status">
+        <article class="tile"><span class="tile-label">Rabbit API</span><strong id="apiHealth">Loading…</strong><small>HTTP /health on port 5180</small></article>
+        <article class="tile"><span class="tile-label">Systemd service</span><strong id="serviceState">Loading…</strong><small id="serviceDetail">rabbit-api.service</small></article>
+        <article class="tile"><span class="tile-label">Restart count</span><strong id="restartCount">—</strong><small>Current service lifecycle</small></article>
+        <article class="tile"><span class="tile-label">Host uptime</span><strong id="hostUptime">—</strong><small>Time since Ubuntu boot</small></article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><h2>System resources</h2><p>Live Ubuntu host measurements</p></div><span class="pill">Current snapshot</span></div>
+        <div class="resource-grid">
+          <div class="resource"><div class="resource-heading"><span>CPU</span><strong id="cpuValue">—</strong></div><div class="meter"><span id="cpuBar"></span></div><small>Approximate utilisation</small></div>
+          <div class="resource"><div class="resource-heading"><span>Memory</span><strong id="memoryValue">—</strong></div><div class="meter"><span id="memoryBar"></span></div><small id="memoryDetail">—</small></div>
+          <div class="resource"><div class="resource-heading"><span>Root disk</span><strong id="diskValue">—</strong></div><div class="meter"><span id="diskBar"></span></div><small id="diskDetail">—</small></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading"><div><h2>Rabbit logs</h2><p>Recent journal entries for rabbit-api.service</p></div><button id="refreshLogs" type="button">Refresh logs</button></div>
+        <p class="log-message" id="logMessage">Checking availability…</p>
+        <pre class="log-view" id="logLines" aria-live="polite"></pre>
+        <p class="footnote">Journal access is opt-in because application logs may contain sensitive information.</p>
+      </section>
+
+      <footer>Rabbit Monitor · Independent of Rabbit.Api · Read-only</footer>
+    </main>
+  </div>
+</body>
+</html>

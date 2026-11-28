@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "Rabbit.Monitor": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:52102;http://localhost:52103"
+    }
+  }
+}
