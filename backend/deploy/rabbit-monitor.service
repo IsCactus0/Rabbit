@@ -1,0 +1,26 @@
+[Unit]
+Description=Rabbit Monitor (read-only dashboard)
+After=network.target
+
+[Service]
+Type=simple
+User=rabbit-monitor
+Group=rabbit-monitor
+WorkingDirectory=/opt/rabbit/monitor
+ExecStart=/usr/bin/dotnet /opt/rabbit/monitor/Rabbit.Monitor.dll
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+# Optional journal access. Enable only after reviewing Rabbit's logs
+# for private health details and credentials. This group can read OTHER
+# system journal messages too; it is not restricted to rabbit-api.
+#SupplementaryGroups=systemd-journal
+#Environment=Monitor__EnableLogs=true
+
+[Install]
+WantedBy=multi-user.target
