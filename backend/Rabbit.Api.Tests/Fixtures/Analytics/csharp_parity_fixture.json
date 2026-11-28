@@ -1,0 +1,24 @@
+{
+  "contract_version": "session-v7.0",
+  "purpose": "Synthetic deterministic session-extraction fixture to reproduce in C#; no personal data",
+  "grouping_policy": {
+    "max_gap_minutes": 45,
+    "max_span_minutes": 90,
+    "order": "timestamp_utc then meal_id ordinal",
+    "first_entry_anchors_session": true,
+    "session_id_rule": "session: + first ordered meal_id",
+    "unknown_carbohydrate_rule": "null if any member has unknown carbohydrate"
+  },
+  "input_meals": [
+    {"meal_id": "coffee", "timestamp_utc": "2026-10-20T10:00:00Z", "name": "Iced coffee", "carbohydrate_grams": 36.8},
+    {"meal_id": "tea", "timestamp_utc": "2026-10-20T10:46:00Z", "name": "Tea", "carbohydrate_grams": 0},
+    {"meal_id": "pie", "timestamp_utc": "2026-10-20T09:27:00Z", "name": "Meat pie", "carbohydrate_grams": 43.75},
+    {"meal_id": "unknown", "timestamp_utc": "2026-10-20T14:00:00Z", "name": "Unlabelled snack", "carbohydrate_grams": null},
+    {"meal_id": "later", "timestamp_utc": "2026-10-20T14:15:00Z", "name": "Later snack", "carbohydrate_grams": 12}
+  ],
+  "expected_sessions": [
+    {"session_id": "session:pie", "member_ids": ["pie", "coffee"], "start_utc": "2026-10-20T09:27:00+00:00", "end_utc": "2026-10-20T10:00:00+00:00", "carbohydrate_grams": 80.55, "known_carbohydrate_grams": 80.55, "unknown_carbohydrate_entries": 0},
+    {"session_id": "session:tea", "member_ids": ["tea"], "start_utc": "2026-10-20T10:46:00+00:00", "end_utc": "2026-10-20T10:46:00+00:00", "carbohydrate_grams": 0, "known_carbohydrate_grams": 0, "unknown_carbohydrate_entries": 0},
+    {"session_id": "session:unknown", "member_ids": ["unknown", "later"], "start_utc": "2026-10-20T14:00:00+00:00", "end_utc": "2026-10-20T14:15:00+00:00", "carbohydrate_grams": null, "known_carbohydrate_grams": 12, "unknown_carbohydrate_entries": 1}
+  ]
+}
