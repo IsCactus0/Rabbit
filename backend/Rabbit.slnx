@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Rabbit.Api/Rabbit.Api.csproj" />
+  <Project Path="Rabbit.Api.Tests/Rabbit.Api.Tests.csproj" />
+  <Project Path="Rabbit.Monitor/Rabbit.Monitor.csproj" />
+</Solution>
