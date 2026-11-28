@@ -5,6 +5,7 @@
       <img src="docs/images/rabbit_dark.svg" alt="Rabbit" width="128">
     </picture>
 </div>
+<p align="center"><a href="https://github.com/IsCactus0/Rabbit/actions/workflows/ci.yml"><img src="https://github.com/IsCactus0/Rabbit/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
 
 # `Rabbit`
 A personal health-data project that brings glucose, activity, sleep, heart-rate, food and insulin records from my own devices together in one place. `Rabbit` is made up of an Android app built with [`Jetpack Compose`](https://developer.android.com/compose 'Jetpack Compose website') and an [`ASP.NET Core`](https://dotnet.microsoft.com/apps/aspnet 'ASP.NET Core website') server. The primary focus of `Rabbit` is to explore the relationships in data and experimenting with glucose forecasting.
