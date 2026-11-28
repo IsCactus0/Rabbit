@@ -1,0 +1,13 @@
+# Normalise line endings in the repository; Windows checkouts get CRLF as configured locally.
+* text=auto
+*.bat text eol=crlf
+gradlew text eol=lf
+*.jar binary
+*.webp binary
+*.png binary
+*.ttf binary
+*.otf binary
+*.ico binary
+*.jpg binary
+*.xlsx binary
+*.lnk binary

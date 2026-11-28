@@ -1,0 +1,58 @@
+# .NET build output and IDE state (backend/)
+bin/
+obj/
+.vs/
+*.user
+
+# FSANZ's AUSNUT files for build-reference and the full-file tests.
+backend/reference-data/
+
+# Backend publish output and the deploy archive (see backend/deploy.ps1)
+backend/publish/
+backend/rabbit-api.tar.gz
+
+# SQLite databases and their side files, anywhere in the repository.
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Local secrets and settings overrides.
+.env
+*.env
+appsettings.*.local.json
+
+# Python (ml/)
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+
+key.txt
+auth.txt
+
+# Local ML environments, datasets and trained models
+.venv*/
+ml/food/datasets/
+ml/food/models/
+
+# Gradle test logs
+gradle-test-info.log
+
+# Server snapshots (backend/deploy/Collect-ServerSnapshot.ps1): config and database copies.
+server-snapshot/
+
+# Private notes (kept on this PC and in the Claude project, not on GitHub)
+Project Overview.md
+
+# Windows shortcuts hold local paths
+*.lnk
+
+# The one-off history rebuild and the old repository it backs up
+clean-history.ps1
+.git-old/
+
+# ML scripts: kept local until they are ready to publish
+ml/
