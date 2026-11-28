@@ -5,9 +5,9 @@ using Rabbit.Api.Services.Analytics.Models;
 namespace Rabbit.Api.Tests.Analytics;
 
 /// <summary>
-/// Runs synthetic scenarios through the C# services and compares every episode with the V7 Python reference's
-/// results for the same inputs (<c>Fixtures/Analytics/v7_golden_scenarios.json</c>, written by
-/// <c>ml/analytics/m7/tests/make_csharp_golden.py</c>). Regenerate the fixture whenever the V7 rules change.
+/// Runs synthetic scenarios through the C# services and compares every episode with the expected results for the
+/// same inputs (<c>Fixtures/Analytics/v7_golden_scenarios.json</c>, produced by the Python reference implementation
+/// of the V7 analysis). Regenerate the fixture whenever the V7 rules change.
 /// </summary>
 public sealed class V7GoldenScenarioTests {
     private const double Tolerance = 1e-6;

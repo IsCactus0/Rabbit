@@ -231,8 +231,8 @@ public sealed partial class ProductSearch(
         if (!await WaitTurnAsync(lastSearch, options.MinSecondsBetweenSearches, ticket, cancellationToken)) return null;
         lastSearch = time.GetUtcNow();
 
-        // Its live index can't filter by country (countries_tags is only returned, and "countries" is empty: checked 23
-        // Oct 2026), so the country is applied to what comes back (Results).
+        // Its live index can't filter by country (countries_tags is only returned, and "countries" is empty), so the
+        // country is applied to what comes back (Results).
         Uri url = new(new Uri(options.SearchBaseUrl),
             $"search?q={Uri.EscapeDataString(words)}&langs=en&page_size={SearchaliciousPageSize}&fields={Fields}");
         using JsonDocument document = await GetAsync(url, cancellationToken);

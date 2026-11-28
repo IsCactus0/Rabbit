@@ -5,7 +5,7 @@ using Rabbit.Api.Models;
 
 namespace Rabbit.Api.Services.History;
 
-/// <summary>What to do with rows stored before receipt times were recorded (23 October 2026).</summary>
+/// <summary>What to do with rows stored before receipt times were recorded (the AddRecordReceiptHistory migration).</summary>
 public enum UnknownReceipt {
     /// <summary>Leave them out: only what Rabbit verifiably knew by then.</summary>
     Exclude,
@@ -23,7 +23,7 @@ public enum UnknownReceipt {
 /// records uploaded after T are absent, an edit made after T shows its earlier version, and a deletion made after T
 /// hasn't happened yet. A version's time (TimestampUnixMs) is its own, so an edit that moves a meal moves it here
 /// only from when the edit arrived. A record that isn't returned wasn't known; it may still have happened.
-/// Meals stored before 23 October 2026 have estimated receipt times (MealEntry.VersionReceivedAtEstimated on
+/// Meals stored before receipt times were recorded have estimated receipt times (MealEntry.VersionReceivedAtEstimated on
 /// what's returned); filter on it where an estimate isn't good enough.
 /// </summary>
 public static class RecordHistory {

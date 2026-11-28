@@ -19,7 +19,7 @@ public class ReferenceUpdaterTests : IDisposable {
 
     public ReferenceUpdaterTests() {
         store = new ReferenceFoodStore(Path.Combine(folder.Path, "reference.db"));
-        // AUSNUT alone, as before AFCD was added; WithAfcd() is the updater as it is now.
+        // AUSNUT alone (AFCD turned off); WithAfcd() adds AFCD, as the default settings do.
         updater = new ReferenceUpdater(
             fsanz, new ReferenceUpdaterOptions { PageUrl = Page, AfcdPageUrl = "" }, store, TimeProvider.System,
             NullLogger<ReferenceUpdater>.Instance, Fixtures.Options with { MinimumFoods = 5 });

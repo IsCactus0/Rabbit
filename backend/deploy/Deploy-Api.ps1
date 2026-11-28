@@ -1,6 +1,6 @@
 # Rabbit backend deployment: Windows -> Ubuntu via SSH/SCP.
 # Run from PowerShell 5.1 or PowerShell 7:
-# .\deploy.ps1 -Server 192.168.1.100 -Username your-ubuntu-user
+# .\Deploy-Api.ps1 -Server 192.168.1.100 -Username your-ubuntu-user
 # Add -ResetDatabase to start the server from an empty database (after the usual backup). Only needed when the
 # migrations have been squashed; the old database is moved into the backups folder, not deleted.
 

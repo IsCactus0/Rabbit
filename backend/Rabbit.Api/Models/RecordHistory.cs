@@ -11,11 +11,11 @@ public interface IReceivedRecord {
 
     /// <summary>
     /// When Rabbit first received the record, in any version. Never changes once set. Null for rows stored before
-    /// 23 October 2026, when receipt times weren't recorded.
+    /// receipt times were recorded (the AddRecordReceiptHistory migration).
     /// </summary>
     long? ReceivedAtUnixMs { get; set; }
 
-    /// <summary>When the current version arrived. Null when unknown: stored before 23 October 2026 and unchanged since.</summary>
+    /// <summary>When the current version arrived. Null when unknown: stored before receipt times were recorded and unchanged since.</summary>
     long? VersionReceivedAtUnixMs { get; set; }
 }
 

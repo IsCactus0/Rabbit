@@ -19,11 +19,11 @@ public static class ReferenceValidator {
             new("F008402", "Soft drink, cola flavour", 9, 14, 150, 260),
         ];
 
-        /// <summary>For AUSNUT 2023 (3,741 foods when checked on 18 Oct 2026).</summary>
+        /// <summary>For AUSNUT 2023 (3,741 foods).</summary>
         public static readonly Options Ausnut2023 = new(3000, Staples, AusnutMapping.Mapping);
 
         /// <summary>
-        /// For AFCD Release 3 (1,588 foods when checked on 19 Oct 2026): the same five foods (AFCD has them, with the
+        /// For AFCD Release 3 (1,588 foods): the same five foods (AFCD has them, with the
         /// same values), plus two only AFCD has.
         /// </summary>
         public static readonly Options Afcd3 = new(1300, [

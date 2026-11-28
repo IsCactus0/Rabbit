@@ -1,7 +1,7 @@
 ﻿namespace Rabbit.Api.Models;
 
 public sealed class GlucoseCollectionStatus {
-    // There is only one status record for now.
+    // There is only one status record.
     public int ID { get; set; } = 1;
 
     public long? LastAttemptAtUnixMs { get; set; }

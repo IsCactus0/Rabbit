@@ -110,7 +110,7 @@ public static class AusnutMapping {
 
     /// <summary>
     /// Published columns → Rabbit codes. Carbohydrate is FSANZ's available carbohydrate *with* sugar alcohols
-    /// (sorbitol, mannitol, maltitol, glycerol; decided 18 Oct 2026); <see cref="SugarAlcohols"/> is stored beside it
+    /// (sorbitol, mannitol, maltitol, glycerol); <see cref="SugarAlcohols"/> is stored beside it
     /// so the figure without them is always carbohydrate − sugar_alcohols. Both definitions exclude fibre, so the
     /// basis is "available".
     /// </summary>
@@ -138,7 +138,7 @@ public static class AusnutMapping {
 }
 
 /// <summary>
-/// AFCD's names for the same columns (checked against Release 3's per-100 g nutrient profiles on 19 Oct 2026). Its
+/// AFCD's names for the same columns, as in Release 3's per-100 g nutrient profiles. Its
 /// energy is "equated", its fat and fibre are named the other way round, and saturated fat is the equated sum of the
 /// saturated fatty acids in grams (it also has a % of total fatty acids column, which isn't used). The two
 /// carbohydrate columns and the codes are the same as AUSNUT's.

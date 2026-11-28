@@ -20,9 +20,7 @@ public sealed class ShadowForecastOptions
     public int TargetToleranceSeconds { get; set; } = 150;
 }
 
-// In your EXISTING DbContext.OnModelCreating(ModelBuilder modelBuilder):
-// modelBuilder.ApplyConfiguration(new ShadowForecastConfiguration());
-// modelBuilder.ApplyConfiguration(new ShadowForecastEvaluationConfiguration());
+// Both configurations are applied in RabbitDatabaseContext.OnModelCreating.
 public sealed class ShadowForecastConfiguration : IEntityTypeConfiguration<ShadowForecast>
 {
     public void Configure(EntityTypeBuilder<ShadowForecast> entity)

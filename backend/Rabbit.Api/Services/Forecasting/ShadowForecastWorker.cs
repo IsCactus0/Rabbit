@@ -7,7 +7,7 @@ using Rabbit.Api.Models;
 
 namespace Rabbit.Api.Services.Forecasting;
 
-// TContext is the EXISTING registered Rabbit.Api DbContext type.
+// TContext is the app's registered DbContext type.
 //
 // Every forecast is made from, and scored against, LibreLinkUp's realtime stream only: the readings the phone
 // shows, every 5 minutes. The historic stream (15-minute, about 19 minutes late) disagrees with it, so mixing the

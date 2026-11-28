@@ -78,7 +78,7 @@ public class MealEntry : IReceivedRecord {
     public long? ReceivedAtUnixMs { get; set; }
     public long? VersionReceivedAtUnixMs { get; set; }
     /**
-     * Meals stored before receipt times were recorded (23 October 2026) have them estimated from the phone's clock:
+     * Meals stored before receipt times were recorded (the AddRecordReceiptHistory migration) have them estimated from the phone's clock:
      * ReceivedAt from createdAt (when the meal was logged, which can be later than it was eaten) and
      * VersionReceivedAt from updatedAt. The server's time replaces the version estimate once the meal next changes.
      */

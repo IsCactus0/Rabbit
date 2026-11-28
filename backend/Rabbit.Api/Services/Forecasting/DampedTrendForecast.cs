@@ -24,7 +24,7 @@ public static class DampedTrendForecast
                            item.TimestampUnixMs <= origin.TimestampUnixMs)
             .ToList();
 
-        // Match backtest_glucose_history.py's fallback criteria exactly.
+        // The same fallback criteria as the Python backtest.
         if (window.Count < 3 ||
             window[^1].TimestampUnixMs - window[0].TimestampUnixMs < 10 * MinuteMs ||
             window.Zip(window.Skip(1), (a, b) => b.TimestampUnixMs - a.TimestampUnixMs)
