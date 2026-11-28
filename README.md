@@ -10,7 +10,7 @@
 # `Rabbit`
 A personal health-data project that brings glucose, activity, sleep, heart-rate, food and insulin records from my own devices together in one place. `Rabbit` is made up of an Android app built with [`Jetpack Compose`](https://developer.android.com/compose 'Jetpack Compose website') and an [`ASP.NET Core`](https://dotnet.microsoft.com/apps/aspnet 'ASP.NET Core website') server. The primary focus of `Rabbit` is to explore the relationships in data and experimenting with glucose forecasting.
 
-> [!CAUTION]
+> [!IMPORTANT]
 > `Rabbit` is not a medical device and must not be used to make treatment decisions.  
 > It never controls an insulin pump or any other medical hardware, and its glucose forecasts are experimental.
 
@@ -30,7 +30,7 @@ A personal health-data project that brings glucose, activity, sleep, heart-rate,
 * Records experimental glucose forecasts in the background and checks them against what actually happened, without ever acting on them.
 * Uploads to and restores from a private server, with nightly, integrity-checked backups.
 
-> [!IMPORTANT]\
+> [!NOTE]\
 > `Rabbit` is a hobby project built around my personal devices and home server.  
 > It is still under development and isn't set up for anyone else to run as it is.
 
