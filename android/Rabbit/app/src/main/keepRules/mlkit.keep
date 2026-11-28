@@ -1,0 +1,10 @@
+# ML Kit (the barcode scanner) finds its parts through "component registrars" named in its manifest entries and
+# creates them by reflection with their no-argument constructors. R8 can't see that, so without these rules it
+# removes the constructors ("Could not instantiate ...VisionCommonRegistrar" at startup) and the scanner crashes
+# the first time it's opened.
+-keep class * implements com.google.firebase.components.ComponentRegistrar {
+    <init>();
+}
+-keep class com.google.mlkit.**.*Registrar {
+    <init>();
+}

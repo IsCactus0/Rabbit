@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rabbit's palette; mirrors ui/theme/Colour.kt and the Figma colour styles. -->
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="background_middle_grey">#FFF4F4F4</color>
+    <color name="background_scrim">#80000000</color>
+    <color name="foreground_light_grey">#FFD9D9D9</color>
+    <color name="foreground_middle_grey">#FF969696</color>
+    <color name="foreground_dark_grey">#FF525252</color>
+    <color name="accent_primary">#FFCE67C4</color>
+    <color name="accent_secondary">#FF5AA2F5</color>
+</resources>

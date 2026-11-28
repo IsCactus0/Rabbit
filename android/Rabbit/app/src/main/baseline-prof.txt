@@ -1,0 +1,4 @@
+# Rabbit baseline profile: pre-compile the app's own code (screens, charts, motion) at install time.
+# Compose's own libraries ship their own profiles. A recorded profile from a Macrobenchmark module can replace this later.
+HSPLcom/this_way_up/rabbit/**->**(**)**
+Lcom/this_way_up/rabbit/**;
