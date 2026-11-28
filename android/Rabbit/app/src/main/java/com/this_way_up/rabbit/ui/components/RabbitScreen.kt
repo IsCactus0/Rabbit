@@ -46,7 +46,7 @@ import com.this_way_up.rabbit.R
 import androidx.annotation.StringRes
 
 /**
- * The footer's four tabs, in the v12 prototype's order (its Catalogue is called Snacks). Settings opens from the gear
+ * The footer's four tabs. Settings opens from the gear
  * beside the date, and Sources from the Connections button beside it.
  */
 enum class Tab(@StringRes val label: Int) {

@@ -839,7 +839,7 @@ private fun ActivityCard(state: InsightsState, modifier: Modifier) {
     }
 }
 
-/** The Exercise card's bar and key colours, per group (as in the v6 prototype). */
+/** The Exercise card's bar and key colours, per group. */
 private val ExerciseCategory.colour: Color
     get() = when (this) {
         ExerciseCategory.WALKING -> RabbitColors.ForegroundDarkGrey
@@ -851,7 +851,7 @@ private val ExerciseCategory.colour: Color
     }
 
 /**
- * Exercise sessions by day, from the v6 prototype: minutes stacked by group, the selected day's workouts with
+ * Exercise sessions by day: minutes stacked by group, the selected day's workouts with
  * their distance and calories, and how many days had any. Logged Activity entries count as "Other".
  */
 @Composable
@@ -913,7 +913,7 @@ private fun ExerciseCard(state: InsightsState, onLog: () -> Unit, modifier: Modi
 }
 
 /**
- * Water by day, from the v6 prototype: bars against your daily goal (Settings → Water Goal), the selected day's
+ * Water by day: bars against your daily goal (Settings → Water Goal), the selected day's
  * drinks, and how many days had any. Drinks from Health Connect (e.g. a smart bottle) and logged Water both count.
  */
 @Composable

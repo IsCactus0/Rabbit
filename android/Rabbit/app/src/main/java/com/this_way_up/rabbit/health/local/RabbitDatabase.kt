@@ -44,8 +44,7 @@ abstract class RabbitDatabase : RoomDatabase() {
 
     companion object {
         /**
-         * Every migration, oldest first. The schema was reset to version 1 on 17 October 2026 (a fresh database
-         * file, [NAME]); add each future change here as an explicit Migration from then on.
+         * Every migration, oldest first. Each schema change needs an explicit Migration here.
          */
         val ALL_MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4) }
 

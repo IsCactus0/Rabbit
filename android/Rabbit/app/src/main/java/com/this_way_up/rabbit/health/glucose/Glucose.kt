@@ -8,8 +8,8 @@ import kotlin.math.abs
 /**
  * A processed glucose reading in mmol/L.
  *
- * Nothing supplies readings yet. Planned sources are LibreView or Glooko exports and the Rabbit backend;
- * Samsung Health can also write BloodGlucoseRecord to Health Connect. Each becomes a [GlucoseSource].
+ * Readings come from a [GlucoseSource], such as [RabbitGlucoseRepository], which reads them from the Rabbit
+ * server.
  */
 data class GlucoseReading(
     val time: Instant,

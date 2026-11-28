@@ -39,7 +39,7 @@ enum class GlucoseUnit(@StringRes val label: Int) {
 
 /**
  * Everything on the Settings screen that Rabbit remembers. Glucose values are in mmol/L.
- * Quiet hours and the water and meal reminder times are fixed for now (see [QUIET_START] and [Reminders]).
+ * Quiet hours and the water and meal reminder times are fixed (see [QUIET_START] and [Reminders]).
  */
 data class AppSettings(
     val targetLow: Double = DEFAULT_TARGET_LOW,

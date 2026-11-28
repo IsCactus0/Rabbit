@@ -1222,7 +1222,7 @@
     <string name="draft_discard">Discard draft</string>
     <string name="draft_save_failed">Could not save the meal. Your draft is still available; please try again.</string>
     <string name="draft_log">Log meal</string>
-    <!-- Meal composer: direct native translation of the v14 HTML prototype -->
+    <!-- Meal composer -->
     <string name="prototype_add_food_recipe">＋ Add food or recipe</string>
     <string name="prototype_log_to_timeline">Add it to the timeline.</string>
     <string name="prototype_add_food_title">ADD FOOD</string>
@@ -1237,7 +1237,7 @@
     <string name="prototype_back_to_search">Back to search</string>
     <string name="prototype_food_fallback">Food</string>
     <string name="prototype_eaten_time">Time</string>
-    <!-- v14 meal screens: wording from rabbit_real_app_meal_drafts_v14.html. -->
+    <!-- Meal screens -->
     <string name="prototype_meal_contents">MEAL CONTENTS</string>
     <string name="prototype_not_saved_recipe">Not saved to the recipe catalogue</string>
     <string name="prototype_empty_meal">No foods added yet. Choose an ingredient or start with a saved recipe.</string>

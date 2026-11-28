@@ -97,7 +97,7 @@ fun LogEventHost(
     }
 }
 
-/** The second line of each type in the sheet's list (v12's two-step picker). */
+/** The second line of each type in the sheet's list. */
 @StringRes
 private fun EventType.description(activeIllness: IllnessEpisode?): Int = when (this) {
     EventType.MEAL -> R.string.event_meal_description
@@ -111,7 +111,7 @@ private fun EventType.description(activeIllness: IllnessEpisode?): Int = when (t
 }
 
 /**
- * The sheet, in two steps as in the v12 prototype: first "LOG EVENT" with every type as a row, then the chosen
+ * The sheet, in two steps: first "LOG EVENT" with every type as a row, then the chosen
  * type's form ("LOG MEAL", the input with its hint, and the black "Add it to the timeline." button) under a
  * "‹ Event types" link that goes back (as does Back). A reminder or Insights card opens straight on its type.
  */

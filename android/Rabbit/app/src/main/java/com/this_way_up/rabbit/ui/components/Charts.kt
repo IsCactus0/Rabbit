@@ -235,7 +235,7 @@ fun BarChart(
  * the [axis] gridlines, with [labels] placed at their x fractions. Tap or drag to select the nearest point: a dashed
  * line and a grey dot with a white ring mark it. Pass already-thinned points; see lttb(). With [dots], each point
  * is drawn as its own dot and no line joins them, for separate measurements (ketones) where gaps mean no reading;
- * as in the v6 prototype, dots are black with a thin white edge, and the selected one springs open into a white
+ * dots are black with a thin white edge, and the selected one springs open into a white
  * ring with a black outline (the previous one closes again). [breaks] are the indices that start a new stretch of
  * line, so a gap in the readings stays a gap rather than being joined across.
  *

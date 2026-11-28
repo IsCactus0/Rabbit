@@ -32,7 +32,7 @@ enum class PermissionAction { IMPORT, SYNC, BACKGROUND, WRITE }
 /**
  * Owns the health screen's state and foreground work.
  *
- * Work runs in [viewModelScope], so rotation, theme changes and resizing no longer cancel an import
+ * Work runs in [viewModelScope], so rotation, theme changes and resizing don't cancel an import
  * or lose the loaded history. Work is cancelled only when the screen is finished for good (e.g. Back).
  * The date range and the pending permission action are also kept in [SavedStateHandle], so they
  * survive the process being killed while the Health Connect permission screen is open.

@@ -238,7 +238,7 @@ internal fun DraftMealStep(
     val draft = MealDraft(lines.map { it.item })
     val canLog = !seedError && !saving && lines.isNotEmpty() && lines.all { it.valid }
 
-    // v14 draftView(): a single #fff card with a 20 dp radius and 20 dp inset.
+    // A single white card with a 20 dp radius and 20 dp inset.
     // The timeline action sits inside the white card, directly below notes.
     Column(
         Modifier.fillMaxWidth().clip(RabbitShapes.Card)
@@ -317,7 +317,7 @@ internal fun DraftMealStep(
     }
     Spacer(Modifier.height(18.dp))
 
-    // Prototype: the same modal moves between search, food quantity, recipe quantity
+    // The same modal moves between search, food quantity, recipe quantity
     // and one-off manual food. The draft underneath never goes away.
     if (selection != null) {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -636,7 +636,7 @@ internal fun DraftMealStep(
     }
 }
 
-/** The prototype's thin-outlined, 13 px-radius item card and compact amount row. */
+/** A thin-outlined item card with a 13 dp radius and a compact amount row. */
 @Composable
 private fun PrototypeIngredientCard(line: BasketLine, onRemove: () -> Unit) {
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(13.dp)
@@ -731,7 +731,7 @@ private fun PrototypeDeltaButton(label: String, onClick: () -> Unit) {
     }
 }
 
-/** The 3 side-by-side grey boxes in the prototype's .drafttotal grid. */
+/** One of the three side-by-side grey totals boxes. */
 @Composable
 private fun PrototypeMacroTile(nutrient: Nutrient, totals: NutritionTotals, modifier: Modifier = Modifier) {
     Column(
@@ -799,7 +799,7 @@ private fun PrototypeAdditionalNutrition(totals: NutritionTotals) {
     }
 }
 
-/** v14 field-label spacing and text, preserving the existing meal details state. */
+/** The meal details fields, with their labels and spacing, keeping the existing meal details state. */
 @Composable
 private fun PrototypeMealDetails(
     details: MealDetails,
@@ -847,7 +847,7 @@ private fun PrototypeMealDetails(
     )
 }
 
-/** v14 modal search with its small search glyph, 12 dp corners and 48 dp track. */
+/** The modal's search field, with its small search glyph, 12 dp corners and 48 dp track. */
 @Composable
 private fun PrototypeSearchField(value: String, onValueChange: (String) -> Unit, placeholder: String) {
     Row(
@@ -876,7 +876,7 @@ private fun PrototypeSearchField(value: String, onValueChange: (String) -> Unit,
     }
 }
 
-/** v14 .listrow: 40 dp black icon tile, two text lines, right chevron and dashed dividers. */
+/** A picker row: 40 dp black icon tile, two text lines, right chevron and dashed dividers. */
 @Composable
 private fun PrototypePickerRow(
     title: String, subtitle: String, image: androidx.compose.ui.graphics.vector.ImageVector,
@@ -964,7 +964,7 @@ internal fun PrototypeDarkButton(label: String, enabled: Boolean = true, onClick
     }
 }
 
-/** The v14 page action is WHITE on BLACK, outside the contents card. */
+/** The page action: white on black, outside the contents card. */
 @Composable
 private fun PrototypeLogButton(label: String, enabled: Boolean, onClick: () -> Unit) {
     MealPrototypeButton(

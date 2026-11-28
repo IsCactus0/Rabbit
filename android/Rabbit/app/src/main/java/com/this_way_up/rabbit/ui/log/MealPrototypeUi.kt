@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.this_way_up.rabbit.ui.theme.RabbitColors
 import com.this_way_up.rabbit.ui.theme.RabbitType
 
-/** Meal prototype's .solid and .outline: 10 dp radius, with 19/15 sp labels. */
+/** Solid and outlined meal buttons: 10 dp radius, with 19/15 sp labels. */
 @Composable
 internal fun MealPrototypeButton(
     text: String,
@@ -57,7 +57,7 @@ internal fun MealPrototypeButton(
     }
 }
 
-/** v14 .fieldlabel and .sheetinput/.field: no extra Material text-field padding. */
+/** A labelled meal input field, without Material's extra text-field padding. */
 @Composable
 internal fun MealPrototypeInput(
     label: String,

@@ -25,7 +25,7 @@ class RabbitGlucoseRepository(private val settings: StateFlow<AppSettings>) : Gl
      * Readings from the last [hours] (1–744), oldest first. Empty when no server is set up; throws when the server
      * can't be reached or refuses, so callers can keep what they already have.
      *
-     * A server that hasn't been redeployed since 17 Oct only allows 7 days; asking it for more gets a 400, so this
+     * An older server only allows 7 days; asking it for more gets a 400, so this
      * falls back to the 7 days it can give.
      */
     suspend fun lastHours(hours: Int = 24): List<GlucoseReading> {

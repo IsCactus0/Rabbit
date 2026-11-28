@@ -60,7 +60,7 @@ class ServerUploader(context: Context, private val database: RabbitDatabase) {
     private val eventLog = EventLog.getInstance(context)
 
     init {
-        // Events used to be tracked here, by ID, before they joined the upload queue.
+        // Clears the event IDs that older versions tracked here; events go through the upload queue.
         context.applicationContext.getSharedPreferences("server_upload", Context.MODE_PRIVATE).edit().clear().apply()
     }
 

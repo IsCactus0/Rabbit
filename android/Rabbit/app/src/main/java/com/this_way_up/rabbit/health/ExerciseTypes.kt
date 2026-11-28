@@ -41,7 +41,7 @@ fun exerciseLabel(exerciseType: Int, title: String? = null): UiText = when (exer
     else -> title?.takeIf { it.isNotBlank() }?.let(::raw) ?: text(R.string.exercise_workout)
 }
 
-/** The Exercise card's groups (the v6 prototype's, with walking and running apart and swimming added), each with its own bar colour. */
+/** The Exercise card's groups (walking and running are separate), each with its own bar colour. */
 enum class ExerciseCategory(
     @StringRes val label: Int,
     /** The Log Event sheet's short label. */

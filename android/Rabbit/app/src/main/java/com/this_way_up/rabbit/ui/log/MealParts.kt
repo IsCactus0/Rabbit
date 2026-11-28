@@ -394,7 +394,7 @@ internal fun Food.caption(): String = listOfNotNull(brand, perText()).joinToStri
 /** Where a food's values came from, in words. */
 @Composable
 internal fun Food.sourceText(): String? = when (source.type) {
-    // Whether it was typed in or copied from a label isn't asked any more, so only imports say where they're from.
+    // Whether a food was typed in or copied from a label isn't asked, so only imports say where they're from.
     FoodSourceType.USER, FoodSourceType.PACKAGING -> null
     FoodSourceType.IMPORT -> source.provider?.let { stringResource(R.string.food_imported_from, it) } ?: stringResource(R.string.food_imported)
 }

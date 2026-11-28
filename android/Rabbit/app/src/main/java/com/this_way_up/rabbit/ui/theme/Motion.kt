@@ -3,7 +3,7 @@ package com.this_way_up.rabbit.ui.theme
 import androidx.compose.animation.core.CubicBezierEasing
 
 /**
- * Motion from the design's motion study (rabbit_high_contrast_prototype_v5_motion.html), "Expressive" preset:
+ * Motion from the design's "Expressive" preset:
  * longer, more pronounced movement, with a slight spring past the target on highlights, the footer rail and the
  * Log Event sheet. Health values never pulse or flash. Compose scales every duration by the system's animation
  * setting, so turning animations off in Android's settings turns these off too.

@@ -24,7 +24,7 @@ import java.util.UUID
  * also queues it for the server in the same transaction, like Health Connect records. One instance per process;
  * screens observe [events].
  *
- * Events used to live in filesDir/events.json. The first load imports that file once and renames it to
+ * Older versions kept events in filesDir/events.json. The first load imports that file once and renames it to
  * events.json.imported, which is kept as a backup.
  */
 class EventLog private constructor(context: Context) {

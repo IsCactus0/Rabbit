@@ -220,7 +220,7 @@ private fun RecentEventsCard(events: List<TimelineEvent>, onOpenHistory: () -> U
             )
         }
 
-        // When something new is logged, the rows stagger in (the motion study's "entry submit").
+        // When something new is logged, the rows stagger in.
         val rows = rememberStaggerTimeline(events.firstOrNull()?.id)
         StaggerColumn(rows, spacing = 5.dp) {
             events.forEachIndexed { index, event ->

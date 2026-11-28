@@ -27,8 +27,8 @@ import com.this_way_up.rabbit.R
 /**
  * Sources, from the Figma "Sources" frame: the Connections card, the Food data card (the nutrition databases foods
  * can be added from, with the credit their licence asks for) and the dashed "Local-first by design" note.
- * Health Connect connects when tapped and says so once it is; the other sources aren't built yet. Since the v12
- * layout it slides over the tabs from Today's Connections button, with a Back link, instead of being a tab.
+ * Health Connect connects when tapped and says so once it is. The screen slides over the tabs from Today's
+ * Connections button, with a Back link.
  */
 @Composable
 fun SourcesScreen(

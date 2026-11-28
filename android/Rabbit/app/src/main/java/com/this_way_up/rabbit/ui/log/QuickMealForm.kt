@@ -55,7 +55,7 @@ import java.time.format.DateTimeFormatter
 import java.util.UUID
 
 /**
- * v14 LOG MEAL > Quick meal entry, including its compact category pills and time picker. Carbohydrate is required;
+ * LOG MEAL > Quick meal entry, including its compact category pills and time picker. Carbohydrate is required;
  * Other nutrients opens protein, fat, the usual label details and caffeine (two to a row), open from the start when
  * an entry being edited has any. Blank values stay unknown, never 0.
  */
@@ -188,7 +188,7 @@ internal fun QuickMealForm(
     }
 }
 
-/** Shared date and time input for the v14 quick form and full composer. */
+/** Shared date and time input for the quick form and the full composer. */
 @Composable
 internal fun MealPrototypeTimeField(value: Instant, onSelect: (Instant) -> Unit) {
     val zone = remember { ZoneId.systemDefault() }

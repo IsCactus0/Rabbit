@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.concurrent.TimeUnit
 
-/** The most GET /api/glucose returns at once (31 days). Servers before 17 Oct allow only 168 (7 days). */
+/** The most GET /api/glucose returns at once (31 days). Older servers allow only 168 (7 days). */
 const val MAX_GLUCOSE_HOURS = 744
 
 /** One stored glucose reading from GET /api/glucose, in mg/dL as the sensor reports it. */
