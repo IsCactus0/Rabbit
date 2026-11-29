@@ -14,6 +14,8 @@ A personal health-data project that brings glucose, activity, sleep, heart-rate,
 > `Rabbit` is not a medical device and must not be used to make treatment decisions.  
 > It never controls an insulin pump or any other medical hardware, and its glucose forecasts are experimental.
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/P8S621PK82)  
+
 ## Contents
 1. [`Features`](#features)
 2. [`Structure`](#structure)
