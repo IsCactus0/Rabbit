@@ -7,7 +7,7 @@
 </div>
 
 # `Rabbit`
-A personal health-data project that brings glucose, activity, sleep, heart-rate, food and insulin records from my own devices together in one place. `Rabbit` is made up of an Android app built with [`Jetpack Compose`](https://developer.android.com/compose 'Jetpack Compose website') and an [`ASP.NET Core`](https://dotnet.microsoft.com/apps/aspnet 'ASP.NET Core website') server. The primary focus of `Rabbit` is to explore the relationships in data and experimenting with glucose forecasting.
+A personal health-data project that brings glucose, activity, sleep, heart-rate, food and insulin records from my own devices together in one place. `Rabbit` is made up of an Android app built with [`Jetpack Compose`](https://developer.android.com/compose 'Jetpack Compose website') and an [`ASP.NET Core`](https://dotnet.microsoft.com/apps/aspnet 'ASP.NET Core website') server. The primary focus of `Rabbit` is to explore the relationships in data and experiment with glucose forecasting.
 
 > [!IMPORTANT]
 > `Rabbit` is not a medical device and must not be used to make treatment decisions.  
