@@ -103,7 +103,7 @@ try {
     & tar -czf $archive -C $publish .
     if ($LASTEXITCODE -ne 0) { throw 'tar failed.' }
 
-    [IO.File]::WriteAllText($installer, $remoteScript, (New-Object Text.UTF8Encoding($false)))
+    [IO.File]::WriteAllText($installer, ($remoteScript -replace "`r`n", "`n"), (New-Object Text.UTF8Encoding($false)))
     Write-Host '[3/4] Uploading...'
     Push-Location $work
     try {

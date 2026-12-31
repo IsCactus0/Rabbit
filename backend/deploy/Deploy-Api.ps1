@@ -222,7 +222,7 @@ try {
 
     # UTF-8 without BOM; important for a Bash script created by PowerShell 5.1.
     $utf8NoBOM = New-Object System.Text.UTF8Encoding($false)
-    [IO.File]::WriteAllText($installer, $remoteScript, $utf8NoBOM)
+    [IO.File]::WriteAllText($installer, ($remoteScript -replace "`r`n", "`n"), $utf8NoBOM)
 
     Write-Host "[4/5] Uploading files to $destination..."
     # Relative paths prevent SCP from mistaking a Windows drive letter for a host.
