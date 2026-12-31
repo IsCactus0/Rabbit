@@ -37,6 +37,28 @@ fun parsePumpInsulin(json: JSONObject): PumpInsulin = PumpInsulin(
     latestRecordAt = json.time("latestRecordAt"),
 )
 
+/** How the server's Glooko collector is doing, from GET /api/pump/status. */
+data class PumpCollectionStatus(
+    /** False when Glooko isn't set up on the server. */
+    val collectorEnabled: Boolean,
+    val lastSuccessAt: Instant?,
+    val latestRecordAt: Instant?,
+    val consecutiveFailures: Int,
+    /** The kind of the last failure, e.g. "GlookoSignInException". Null after a success. */
+    val lastErrorType: String?,
+    /** What Glooko answered the last failure with, if it answered. */
+    val lastHttpStatusCode: Int?,
+)
+
+fun parsePumpCollectionStatus(json: JSONObject): PumpCollectionStatus = PumpCollectionStatus(
+    collectorEnabled = json.getBoolean("collectorEnabled"),
+    lastSuccessAt = json.time("lastSuccessAt"),
+    latestRecordAt = json.time("latestRecordAt"),
+    consecutiveFailures = json.optInt("consecutiveFailures"),
+    lastErrorType = if (json.isNull("lastErrorType")) null else json.getString("lastErrorType"),
+    lastHttpStatusCode = if (json.isNull("lastHttpStatusCode")) null else json.getInt("lastHttpStatusCode"),
+)
+
 private fun JSONArray?.objects(): List<JSONObject> =
     if (this == null) emptyList() else (0 until length()).map { getJSONObject(it) }
 

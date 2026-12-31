@@ -368,7 +368,8 @@ private fun RabbitApp(
                 ) {
                     // Settings is composed afresh each time it opens, so its content staggers in every time.
                     CompositionLocalProvider(LocalPageEnterKey provides 1) {
-                        SettingsScreen(health, server, home.state.today, onOpenSyncDetails = { overlay = Overlay.DATA })
+                        SettingsScreen(health, server, pump, home.state.today, healthConnected = !home.state.needsHealthConnect,
+                            onOpenSyncDetails = { overlay = Overlay.DATA })
                     }
                 }
 
@@ -381,9 +382,6 @@ private fun RabbitApp(
                     CompositionLocalProvider(LocalPageEnterKey provides 1, LocalOpenSources provides null) {
                         SourcesScreen(
                             today = home.state.today,
-                            healthConnected = !home.state.needsHealthConnect,
-                            connecting = health.busy,
-                            onConnectHealth = health::syncNow,
                             onBack = { overlay = null },
                         )
                     }

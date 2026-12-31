@@ -63,6 +63,7 @@ import com.this_way_up.rabbit.ui.components.SheetFrame
 import com.this_way_up.rabbit.ui.components.SheetHint
 import com.this_way_up.rabbit.ui.components.ToggleRow
 import com.this_way_up.rabbit.data.remote.ServerUploadStatus
+import com.this_way_up.rabbit.pump.PumpViewModel
 import com.this_way_up.rabbit.ui.theme.Icons
 import com.this_way_up.rabbit.ui.theme.RabbitColors
 import com.this_way_up.rabbit.ui.theme.RabbitMotion
@@ -94,7 +95,9 @@ import com.this_way_up.rabbit.text.UiText
 fun SettingsScreen(
     health: HealthViewModel,
     server: ServerSyncViewModel,
+    pump: PumpViewModel,
     today: LocalDate,
+    healthConnected: Boolean,
     onOpenSyncDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -373,6 +376,8 @@ fun SettingsScreen(
                 trailing = { if (server.syncing || (configured && pending == null)) RowLoading() },
             )
             DashedSeparator()
+            GlookoRow(pump, today)
+            DashedSeparator()
             BackupRow(server, configured)
             DashedSeparator()
             ListRow(
@@ -390,8 +395,20 @@ fun SettingsScreen(
                 Icons.Heart,
                 stringResource(R.string.settings_health_connect),
                 stringResource(R.string.settings_health_connect_subtitle),
-                modifier = Modifier.clickable(role = Role.Button) {
-                    if (!context.startSafely(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))) health.syncNow()
+                // Until it's connected, a tap asks for access. After that it opens Health Connect's own settings.
+                modifier = Modifier.clickable(
+                    enabled = healthConnected || !busy,
+                    role = Role.Button,
+                    onClickLabel = if (healthConnected) null else stringResource(R.string.settings_connect_health_connect),
+                ) {
+                    if (!healthConnected || !context.startSafely(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))) health.syncNow()
+                },
+                trailing = {
+                    RowValue(stringResource(when {
+                        healthConnected -> R.string.settings_on
+                        busy -> R.string.home_connecting
+                        else -> R.string.home_connect
+                    }))
                 },
             )
             DashedSeparator()
@@ -845,6 +862,25 @@ private fun FoodDatabaseRows(server: ServerSyncViewModel, configured: Boolean) {
             } else confirm = true
         },
         trailing = { RowValue(stringResource(if (confirm) R.string.settings_confirm else R.string.settings_activate)) },
+    )
+}
+
+/**
+ * Glooko: when the server last read the pump's records and how far they reach, or what went wrong. Tap to have it
+ * check now, or try again after a failure. [PumpViewModel] keeps the status fresh while Rabbit is open.
+ */
+@Composable
+private fun GlookoRow(pump: PumpViewModel, today: LocalDate) {
+    val glooko = pump.glooko
+    val checking = pump.checkingGlooko
+    val action = stringResource(if (glooko.failing) R.string.settings_try_again else R.string.settings_glooko_check)
+    ListRow(
+        Icons.Insulin,
+        stringResource(R.string.settings_glooko),
+        if (checking) stringResource(R.string.settings_glooko_checking) else glooko.summary(today).resolve(),
+        enabled = glooko.serverConfigured,
+        modifier = Modifier.clickable(enabled = glooko.canCheck && !checking, role = Role.Button, onClickLabel = action, onClick = pump::checkGlooko),
+        trailing = { if (checking) RowLoading() else if (glooko.canCheck) RowValue(action) },
     )
 }
 

@@ -2,7 +2,9 @@ package com.this_way_up.rabbit.pump
 
 import com.this_way_up.rabbit.R
 import com.this_way_up.rabbit.data.remote.PumpBolus
+import com.this_way_up.rabbit.data.remote.PumpCollectionStatus
 import com.this_way_up.rabbit.data.remote.PumpDailyTotal
+import com.this_way_up.rabbit.data.remote.parsePumpCollectionStatus
 import com.this_way_up.rabbit.data.remote.parsePumpInsulin
 import com.this_way_up.rabbit.events.TimelineKind
 import com.this_way_up.rabbit.text.text
@@ -12,6 +14,7 @@ import com.this_way_up.rabbit.ui.home.HomeState
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -106,6 +109,45 @@ class PumpTest {
         assertEquals("1:26 pm", untilText(at(today, 13, 26), today).lowercase())
         assertEquals("wed 1:26 pm", untilText(at(today.minusDays(1), 13, 26), today).lowercase())
         assertEquals("3 dec 1:26 pm", untilText(at(LocalDate.of(2026, 12, 3), 13, 26), today).lowercase())
+    }
+
+    @Test fun settingsSaysHowGlookoIsDoing() {
+        val checked = at(today, 18, 10)
+        val until = at(today, 13, 26)
+        val working = parsePumpCollectionStatus(JSONObject("""
+            {"collectorEnabled":true,"intervalMinutes":30,"lastSuccessAt":"$checked","latestRecordAt":"$until",
+             "lastFailureAt":null,"consecutiveFailures":0,"lastHttpStatusCode":null,"lastErrorType":null,"unavailable":[]}
+        """))
+        val failing = working.copy(consecutiveFailures = 2, lastErrorType = "HttpRequestException")
+        val connected = GlookoConnection(serverConfigured = true, status = working)
+        fun check(expected: Int, connection: GlookoConnection, vararg args: Any) =
+            assertEquals(text(expected, *args), connection.summary(today))
+        val checkedText = untilText(checked, today)
+
+        check(R.string.settings_glooko_working, connected, checkedText, untilText(until, today))
+        check(R.string.settings_glooko_empty, connected.copy(status = working.copy(latestRecordAt = null)), checkedText)
+        check(R.string.settings_glooko_waiting, connected.copy(status = working.copy(lastSuccessAt = null, latestRecordAt = null)))
+        check(R.string.settings_glooko_failing, connected.copy(status = failing), checkedText)
+        check(R.string.settings_glooko_never_worked, connected.copy(status = failing.copy(lastSuccessAt = null)))
+        check(R.string.settings_glooko_sign_in, connected.copy(status = failing.copy(lastErrorType = "GlookoSignInException")))
+        check(R.string.settings_glooko_off, connected.copy(status = working.copy(collectorEnabled = false)))
+        check(R.string.settings_glooko_unknown, connected.copy(statusFailed = true))
+        check(R.string.settings_glooko_loading, GlookoConnection(serverConfigured = true))
+        check(R.string.settings_glooko_unfinished, connected.copy(checkUnfinished = true))
+        check(R.string.settings_glooko_refused, connected.copy(status = failing.copy(lastHttpStatusCode = 403)))
+        check(R.string.server_set_up_first, GlookoConnection())
+    }
+
+    @Test fun glookoOffersToTryAgainOnlyAfterAFailure() {
+        val status = PumpCollectionStatus(true, at(today, 18), at(today, 13), 0, null, null)
+        val connected = GlookoConnection(serverConfigured = true, status = status)
+        assertTrue(connected.canCheck)
+        assertFalse(connected.failing)
+        assertTrue(connected.copy(statusFailed = true).failing)
+        assertTrue(connected.copy(checkUnfinished = true).failing)
+        assertTrue(connected.copy(status = status.copy(consecutiveFailures = 1)).failing)
+        assertFalse(connected.copy(status = status.copy(collectorEnabled = false)).canCheck)
+        assertFalse(GlookoConnection().canCheck)
     }
 
     @Test fun averagesCoverOnlyDaysWithTotals() {

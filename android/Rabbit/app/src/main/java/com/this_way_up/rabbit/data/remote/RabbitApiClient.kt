@@ -337,6 +337,21 @@ class RabbitApiClient(
         client.newCall(request).execute().use { response -> parsePumpInsulin(JSONObject(successBody(response))) }
     }
 
+    /** GET /api/pump/status: how the server's pump collector (Glooko) is doing. */
+    suspend fun getPumpStatus(): PumpCollectionStatus = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url("${baseUrl.trimEnd('/')}/api/pump/status").header("X-Rabbit-Key", apiKey).get().build()
+        client.newCall(request).execute().use { response -> parsePumpCollectionStatus(JSONObject(successBody(response))) }
+    }
+
+    /**
+     * POST /api/pump/collect: has the server read Glooko now, which can take a minute or more. Throws if it couldn't;
+     * [getPumpStatus] then says why.
+     */
+    suspend fun collectPump(): Unit = withContext(Dispatchers.IO) {
+        val request = Request.Builder().url("${baseUrl.trimEnd('/')}/api/pump/collect").header("X-Rabbit-Key", apiKey).post(EMPTY).build()
+        slowClient.newCall(request).execute().use { response -> successBody(response) }
+    }
+
     /**
      * GET /api/glucose?hours=[hours] (1–744, i.e. up to 31 days): the server's stored glucose readings from the last [hours], oldest
      * first. Readings without a usable value are skipped.

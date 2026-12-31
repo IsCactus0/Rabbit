@@ -613,7 +613,7 @@
     <string name="activity_title">ACTIVITY</string>
     <string name="activity_subtitle">Steps by day.</string>
     <string name="activity_average">Average steps per day.</string>
-    <string name="activity_empty">Connect Health Connect on the Sources tab to see your steps.</string>
+    <string name="activity_empty">Connect Health Connect in Settings to see your steps.</string>
     <string name="activity_period_total">Period total.</string>
     <string name="summary_days_at_goal">Days at goal.</string>
     <string name="summary_daily_goal">Daily goal.</string>
@@ -804,6 +804,23 @@
     <string name="restore_events">Other events</string>
     <string name="restore_not_supported">The server doesn\'t support restoring yet. Deploy the latest Rabbit.Api, then try again.</string>
     <string name="restore_failed">Restore failed: %s. It\'s safe to try again.</string>
+    <string name="settings_glooko">Glooko</string>
+    <!-- Both are times, e.g. "6:10 pm" and "1:26 pm" -->
+    <string name="settings_glooko_working">Last checked %1$s, with pump data up to %2$s.</string>
+    <string name="settings_glooko_empty">Last checked %1$s. No pump data yet.</string>
+    <string name="settings_glooko_waiting">Waiting for the first check.</string>
+    <string name="settings_glooko_failing">The last check failed. It last worked %1$s.</string>
+    <string name="settings_glooko_never_worked">The first check failed.</string>
+    <string name="settings_glooko_sign_in">Sign-in failed, so automatic checks have stopped. Correct the Glooko login on your server and restart it. Repeated tries could lock your account.</string>
+    <string name="settings_glooko_refused">Glooko refused the last check, so automatic checks have stopped until your server restarts.</string>
+    <string name="settings_glooko_unfinished">The check didn’t finish.</string>
+    <string name="settings_glooko_off">Not set up on your server.</string>
+    <string name="settings_glooko_unknown">Couldn’t get the status from your server.</string>
+    <string name="settings_glooko_loading">Reading the status…</string>
+    <string name="settings_glooko_checking">Your server is checking Glooko…</string>
+    <string name="settings_glooko_check">Check now</string>
+    <string name="settings_try_again">Try again</string>
+    <string name="settings_connect_health_connect">Connect Health Connect</string>
     <string name="settings_permissions">PERMISSIONS</string>
     <string name="settings_health_connect">Health Connect</string>
     <string name="settings_health_connect_subtitle">Choose which health data Rabbit can read.</string>
@@ -980,8 +997,9 @@
     <string name="sources_connections">CONNECTIONS</string>
     <string name="sources_libre">Libre 3 data</string>
     <string name="sources_libre_subtitle">Glucose importer.</string>
+    <string name="sources_glooko">Glooko</string>
+    <string name="sources_glooko_subtitle">Insulin from your pump, collected by your Rabbit server.</string>
     <string name="sources_health_connect_subtitle">Steps, heart rate, sleep, workouts and water.</string>
-    <string name="sources_connect_health_connect">Connect Health Connect</string>
     <string name="sources_room">On-device Room</string>
     <string name="sources_room_subtitle">Local-first records and offline access.</string>
     <string name="sources_api">Rabbit API</string>

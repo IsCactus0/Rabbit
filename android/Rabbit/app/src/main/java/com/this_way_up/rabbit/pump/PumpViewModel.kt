@@ -46,6 +46,13 @@ class PumpViewModel(application: Application) : AndroidViewModel(application) {
     var state by mutableStateOf(PumpState())
         private set
 
+    /** The server's connection to Glooko, for Settings. */
+    var glooko by mutableStateOf(GlookoConnection())
+        private set
+    /** The server is reading Glooko because of [checkGlooko]. */
+    var checkingGlooko by mutableStateOf(false)
+        private set
+
     /** Call when Rabbit comes to the foreground. */
     fun onAppForeground() {
         if (job?.isActive == true) return
@@ -53,8 +60,12 @@ class PumpViewModel(application: Application) : AndroidViewModel(application) {
             settings.map { Triple(it.serverConfigured, it.serverUrl, it.serverKey) }.distinctUntilChanged()
                 .collectLatest { (configured, url, key) ->
                     // Another server's data mustn't stay on screen.
-                    if (connection != url to key) state = PumpState()
+                    if (connection != url to key) {
+                        state = PumpState()
+                        glooko = GlookoConnection()
+                    }
                     connection = url to key
+                    glooko = glooko.copy(serverConfigured = configured)
                     while (configured) {
                         refresh(url, key)
                         delay(REFRESH.toMillis())
@@ -69,9 +80,42 @@ class PumpViewModel(application: Application) : AndroidViewModel(application) {
         job = null
     }
 
+    /** Has the server read Glooko now, then shows how that went and anything new. */
+    fun checkGlooko() {
+        val (url, key) = connection ?: return
+        if (checkingGlooko || !glooko.canCheck) return
+        checkingGlooko = true
+        viewModelScope.launch {
+            try {
+                var failed = false
+                try {
+                    RabbitApiClient(baseUrl = url, apiKey = key).collectPump()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    failed = true
+                }
+                if (connection != url to key) return@launch
+                refresh(url, key)
+                // The server records why Glooko failed. If it recorded nothing, the check was cut off on the way.
+                glooko = glooko.copy(checkUnfinished = failed && glooko.status?.consecutiveFailures == 0)
+            } finally {
+                checkingGlooko = false
+            }
+        }
+    }
+
     private suspend fun refresh(url: String, key: String) {
+        val client = RabbitApiClient(baseUrl = url, apiKey = key)
+        glooko = try {
+            glooko.copy(status = client.getPumpStatus(), statusFailed = false, checkUnfinished = false)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            glooko.copy(statusFailed = true)
+        }
         try {
-            state = PumpState(RabbitApiClient(baseUrl = url, apiKey = key).getPumpInsulin(PUMP_DAYS))
+            state = PumpState(client.getPumpInsulin(PUMP_DAYS))
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
