@@ -35,6 +35,15 @@ public class RabbitDatabaseContext(
     // Earlier versions of meal entries and logged events (Models/RecordHistory.cs).
     public DbSet<RecordRevision> RecordRevisions => Set<RecordRevision>();
 
+    // Copies of the insulin pump's records (Models/PumpRecords.cs), separate from the InsulinDoses logged by hand.
+    public DbSet<PumpBolus> PumpBoluses => Set<PumpBolus>();
+    public DbSet<PumpBasal> PumpBasals => Set<PumpBasal>();
+    public DbSet<PumpEvent> PumpEvents => Set<PumpEvent>();
+    public DbSet<PumpInterval> PumpIntervals => Set<PumpInterval>();
+    public DbSet<PumpDailyTotal> PumpDailyTotals => Set<PumpDailyTotal>();
+    public DbSet<PumpFeedCursor> PumpFeedCursors => Set<PumpFeedCursor>();
+    public DbSet<PumpCollectionStatus> PumpCollectionStatuses => Set<PumpCollectionStatus>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder) {
         modelBuilder.Entity<HeartRateMeasurement>().HasKey(x => x.ID);
         modelBuilder.Entity<HeartRateMeasurement>().HasIndex(x => new { x.Source, x.RecordID, x.SampleIndex }).IsUnique();
@@ -81,6 +90,23 @@ public class RabbitDatabaseContext(
         modelBuilder.Entity<RecordRevision>().HasKey(x => x.ID);
         modelBuilder.Entity<RecordRevision>().HasIndex(x => new { x.Kind, x.RecordID });
         modelBuilder.Entity<RecordRevision>().HasIndex(x => new { x.Kind, x.SupersededAtUnixMs });
+
+        Pumped<PumpBolus>(modelBuilder);
+        Pumped<PumpBasal>(modelBuilder);
+        Pumped<PumpEvent>(modelBuilder);
+        modelBuilder.Entity<PumpInterval>().HasKey(x => x.ID);
+        modelBuilder.Entity<PumpInterval>().HasIndex(x => new { x.Source, x.Kind, x.StartUnixMs }).IsUnique();
+        modelBuilder.Entity<PumpInterval>().HasIndex(x => x.StartUnixMs);
+        modelBuilder.Entity<PumpDailyTotal>().HasKey(x => x.ID);
+        modelBuilder.Entity<PumpDailyTotal>().HasIndex(x => new { x.Source, x.LocalDate }).IsUnique();
+        modelBuilder.Entity<PumpFeedCursor>().HasKey(x => x.Feed);
+        modelBuilder.Entity<PumpCollectionStatus>().HasKey(x => x.ID);
+    }
+    private static void Pumped<T>(ModelBuilder modelBuilder)
+        where T : class, IPumpRecord {
+        modelBuilder.Entity<T>().HasKey(nameof(IPumpRecord.ID));
+        modelBuilder.Entity<T>().HasIndex(nameof(IPumpRecord.Source), nameof(IPumpRecord.RecordID)).IsUnique();
+        modelBuilder.Entity<T>().HasIndex(nameof(IPumpRecord.TimestampUnixMs));
     }
     private static void Logged<T>(ModelBuilder modelBuilder)
         where T : class, ILoggedEntry {

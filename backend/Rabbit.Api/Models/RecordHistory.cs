@@ -58,4 +58,9 @@ public static class RecordKinds {
     public const string Mood = "MOOD";
     public const string Illness = "ILLNESS";
     public const string Note = "NOTE";
+
+    // The pump's own records (Models/PumpRecords.cs).
+    public const string PumpBolus = "PUMP_BOLUS";
+    public const string PumpBasal = "PUMP_BASAL";
+    public const string PumpEvent = "PUMP_EVENT";
 }

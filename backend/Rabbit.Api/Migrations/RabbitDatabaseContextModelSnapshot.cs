@@ -397,10 +397,10 @@ namespace Rabbit.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<long>("TimestampUnixMs")
+                    b.Property<long?>("ReceivedAtUnixMs")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long?>("ReceivedAtUnixMs")
+                    b.Property<long>("TimestampUnixMs")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("VersionReceivedAtUnixMs")
@@ -429,14 +429,14 @@ namespace Rabbit.Api.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("TimestampUnixMs")
                         .HasColumnType("INTEGER");
 
                     b.Property<double>("Units")
                         .HasColumnType("REAL");
-
-                    b.Property<long?>("ReceivedAtUnixMs")
-                        .HasColumnType("INTEGER");
 
                     b.Property<long?>("VersionReceivedAtUnixMs")
                         .HasColumnType("INTEGER");
@@ -467,10 +467,10 @@ namespace Rabbit.Api.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("TEXT");
 
-                    b.Property<long>("TimestampUnixMs")
+                    b.Property<long?>("ReceivedAtUnixMs")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long?>("ReceivedAtUnixMs")
+                    b.Property<long>("TimestampUnixMs")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("VersionReceivedAtUnixMs")
@@ -536,6 +536,12 @@ namespace Rabbit.Api.Migrations
                     b.Property<double?>("ProteinGrams")
                         .HasColumnType("REAL");
 
+                    b.Property<bool>("ReceivedAtEstimated")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Revision")
                         .HasColumnType("INTEGER");
 
@@ -555,16 +561,10 @@ namespace Rabbit.Api.Migrations
                     b.Property<long>("UpdatedAtUnixMs")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long?>("ReceivedAtUnixMs")
+                    b.Property<bool>("VersionReceivedAtEstimated")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("VersionReceivedAtUnixMs")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("ReceivedAtEstimated")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("VersionReceivedAtEstimated")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("ID");
@@ -649,10 +649,10 @@ namespace Rabbit.Api.Migrations
                     b.Property<string>("Note")
                         .HasColumnType("TEXT");
 
-                    b.Property<long>("TimestampUnixMs")
+                    b.Property<long?>("ReceivedAtUnixMs")
                         .HasColumnType("INTEGER");
 
-                    b.Property<long?>("ReceivedAtUnixMs")
+                    b.Property<long>("TimestampUnixMs")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("VersionReceivedAtUnixMs")
@@ -678,14 +678,14 @@ namespace Rabbit.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<long>("TimestampUnixMs")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<long?>("ReceivedAtUnixMs")
                         .HasColumnType("INTEGER");
 
                     b.Property<long?>("VersionReceivedAtUnixMs")
@@ -699,6 +699,319 @@ namespace Rabbit.Api.Migrations
                     b.HasIndex("TimestampUnixMs");
 
                     b.ToTable("Notes");
+                });
+
+            modelBuilder.Entity("Rabbit.Api.Models.PumpBasal", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("DeletedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DocumentJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("DurationSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalTimestampLocal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalUtcOffset")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RecordID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("SourceSyncedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("TimestampUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("UnitsPerHour")
+                        .HasColumnType("REAL");
+
+                    b.Property<long?>("VersionReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("TimestampUnixMs");
+
+                    b.HasIndex("Source", "RecordID")
+                        .IsUnique();
+
+                    b.ToTable("PumpBasals");
+                });
+
+            modelBuilder.Entity("Rabbit.Api.Models.PumpBolus", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("CarbohydrateGrams")
+                        .HasColumnType("REAL");
+
+                    b.Property<long?>("DeletedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DocumentJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("InsulinOnBoardUnits")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("OriginalTimestampLocal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalUtcOffset")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("ProgrammedUnits")
+                        .HasColumnType("REAL");
+
+                    b.Property<long?>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RecordID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("SourceSyncedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("TimestampUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Type")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Units")
+                        .HasColumnType("REAL");
+
+                    b.Property<long?>("VersionReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("TimestampUnixMs");
+
+                    b.HasIndex("Source", "RecordID")
+                        .IsUnique();
+
+                    b.ToTable("PumpBoluses");
+                });
+
+            modelBuilder.Entity("Rabbit.Api.Models.PumpCollectionStatus", b =>
+                {
+                    b.Property<int>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("LastAttemptAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastErrorType")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("LastFailureAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LastHttpStatusCode")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("LastInserted")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("LastSuccessAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("LastUnavailable")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("LastUpdated")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.ToTable("PumpCollectionStatuses");
+                });
+
+            modelBuilder.Entity("Rabbit.Api.Models.PumpDailyTotal", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double?>("BasalUnits")
+                        .HasColumnType("REAL");
+
+                    b.Property<double?>("BolusUnits")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("DocumentJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LocalDate")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<double?>("TotalUnits")
+                        .HasColumnType("REAL");
+
+                    b.Property<long>("UpdatedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("Source", "LocalDate")
+                        .IsUnique();
+
+                    b.ToTable("PumpDailyTotals");
+                });
+
+            modelBuilder.Entity("Rabbit.Api.Models.PumpEvent", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long?>("DeletedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("DocumentJson")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalTimestampLocal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("OriginalUtcOffset")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RecordID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Severity")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("SourceSyncedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("TimestampUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("VersionReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("TimestampUnixMs");
+
+                    b.HasIndex("Source", "RecordID")
+                        .IsUnique();
+
+                    b.ToTable("PumpEvents");
+                });
+
+            modelBuilder.Entity("Rabbit.Api.Models.PumpFeedCursor", b =>
+                {
+                    b.Property<string>("Feed")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastGuid")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LastUpdatedAt")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Feed");
+
+                    b.ToTable("PumpFeedCursors");
+                });
+
+            modelBuilder.Entity("Rabbit.Api.Models.PumpInterval", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("EndUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("StartUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("StartUnixMs");
+
+                    b.HasIndex("Source", "Kind", "StartUnixMs")
+                        .IsUnique();
+
+                    b.ToTable("PumpIntervals");
                 });
 
             modelBuilder.Entity("Rabbit.Api.Models.RecordRevision", b =>
@@ -715,6 +1028,9 @@ namespace Rabbit.Api.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("ReceivedAtEstimated")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long?>("ReceivedAtUnixMs")
                         .HasColumnType("INTEGER");
 
@@ -723,9 +1039,6 @@ namespace Rabbit.Api.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<long>("SupersededAtUnixMs")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<bool>("ReceivedAtEstimated")
                         .HasColumnType("INTEGER");
 
                     b.HasKey("ID");

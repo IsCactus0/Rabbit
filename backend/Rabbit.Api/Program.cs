@@ -3,6 +3,7 @@ using Microsoft.Extensions.Options;
 using Rabbit.Api.Data;
 using Rabbit.Api.Endpoints;
 using Rabbit.Api.Integrations.FoodReference;
+using Rabbit.Api.Integrations.Glooko;
 using Rabbit.Api.Integrations.LibreLinkUp;
 using Rabbit.Api.Integrations.OpenFoodFacts;
 using Rabbit.Api.Models;
@@ -127,6 +128,14 @@ builder.Services.AddSingleton(services => new DatabaseBackup(
     services.GetRequiredService<ILogger<DatabaseBackup>>()));
 builder.Services.AddHostedService<BackupService>();
 builder.Services.AddScoped<AnalyticsRepository>();
+// The insulin pump's records from Glooko (the Glooko section; off until enabled). Read-only.
+// GlookoClient keeps its own session, and redirects aren't followed because requests carry the account's details.
+builder.Services.Configure<GlookoOptions>(builder.Configuration.GetSection("Glooko"));
+builder.Services.AddHttpClient(GlookoClient.HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(60))
+    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { UseCookies = false, AllowAutoRedirect = false });
+builder.Services.AddSingleton<GlookoClient>();
+builder.Services.AddSingleton<PumpCollector>();
+builder.Services.AddHostedService<PumpCollectorService>();
 
 WebApplication app = builder.Build();
 
@@ -181,6 +190,7 @@ app.MapRestoreEndpoints();
 app.MapBackupEndpoints();
 app.MapReferenceFoodEndpoints();
 app.MapAnalyticsEndpoints();
+app.MapPumpEndpoints();
 
 app.MapGet("/api/glucose/test", async (
     LibreLinkUpClient libre,
