@@ -7,7 +7,7 @@ namespace Rabbit.Api.Endpoints;
 
 /// <summary>
 /// Entries from the app's Log Event sheet. The app sends every kind to /api/events as one
-/// array; each entry is stored in its kind's table (InsulinDoses, Ketones, Moods,
+/// array; each entry is stored in its kind's table (InsulinDoses, Medications, Ketones, Moods,
 /// Illnesses, Notes). Drinks and activity aren't events: the app writes them to Health Connect and
 /// they arrive through /api/hydration and /api/exercise. Uploading an entry again (same ID) updates
 /// it, so retries never duplicate, and an entry whose type changed moves to its new table. Each entry
@@ -15,6 +15,8 @@ namespace Rabbit.Api.Endpoints;
 /// </summary>
 public static class EventEndpoints {
     private const int MaxText = 2000;
+    private const int MaxName = 200;
+    private const int MaxUnit = 32;
 
     public static void MapEventEndpoints(this WebApplication app) {
         app.MapPost("/api/events", (List<EventInput> input, RabbitDatabaseContext database) =>
@@ -24,6 +26,8 @@ public static class EventEndpoints {
         app.MapGet("/api/events", async (RabbitDatabaseContext database) => {
             List<EventOutput> recent = [
                 .. (await Latest(database.InsulinDoses)).Select(x => Output(x, "INSULIN", x.Units, x.Note)),
+                .. (await Latest(database.Medications.Where(x => x.DeletedAtUnixMs == null))).Select(x =>
+                    Output(x, "MEDICATION", x.Amount, x.Note) with { Medication = new MedicationInput(x.Name, x.Strength, x.Unit) }),
                 .. (await Latest(database.Ketones)).Select(x => Output(x, "KETONES", x.MillimolesPerLiter, x.Note)),
                 .. (await Latest(database.Moods)).Select(x => Output(x, "MOOD", null, x.Note) with { Mood = x.Mood }),
                 .. (await Latest(database.Illnesses)).Select(x => Output(x, "ILLNESS", null, x.Note) with { Illness = x.Phase }),
@@ -40,6 +44,7 @@ public static class EventEndpoints {
     public static async Task<int> CountAll(RabbitDatabaseContext database) =>
         await database.MealEntries.CountAsync(x => x.DeletedAtUnixMs == null) +
         await database.InsulinDoses.CountAsync() +
+        await database.Medications.CountAsync(x => x.DeletedAtUnixMs == null) +
         await database.Ketones.CountAsync() +
         await database.Moods.CountAsync() +
         await database.Illnesses.CountAsync() +
@@ -68,6 +73,7 @@ public static class EventEndpoints {
         List<string> ids = input.Select(x => x.ID).ToList();
         Dictionary<string, long?> firstReceived = [];
         await FirstReceived(database.InsulinDoses, ids, firstReceived);
+        await FirstReceived(database.Medications, ids, firstReceived);
         await FirstReceived(database.Ketones, ids, firstReceived);
         await FirstReceived(database.Moods, ids, firstReceived);
         await FirstReceived(database.Illnesses, ids, firstReceived);
@@ -77,6 +83,14 @@ public static class EventEndpoints {
         await Save(batch, database.InsulinDoses, RecordKinds.Insulin, (x, r) => {
             r.Units = x.Amount!.Value;
             r.Note = Text(x.Note);
+        });
+        await Save(batch, database.Medications, RecordKinds.Medication, (x, r) => {
+            r.Name = x.Medication!.Name.Trim();
+            r.Strength = Text(x.Medication.Strength);
+            r.Amount = x.Amount!.Value;
+            r.Unit = x.Medication.Unit.Trim();
+            r.Note = Text(x.Note);
+            r.DeletedAtUnixMs = x.DeletedAt?.ToUnixTimeMilliseconds();
         });
         await Save(batch, database.Ketones, RecordKinds.Ketones, (x, r) => {
             r.MillimolesPerLiter = x.Amount!.Value;
@@ -123,6 +137,12 @@ public static class EventEndpoints {
                 item.Amount is { } amount && double.IsFinite(amount) && amount >= 0
                     ? null
                     : "needs a non-negative amount",
+            "MEDICATION" =>
+                item.Amount is not { } dose || !double.IsFinite(dose) || dose <= 0 ? "needs an amount above zero"
+                : string.IsNullOrWhiteSpace(item.Medication?.Name) || item.Medication.Name.Length > MaxName ? "needs a medication name"
+                : string.IsNullOrWhiteSpace(item.Medication.Unit) || item.Medication.Unit.Length > MaxUnit ? "needs a unit"
+                : item.Medication.Strength is { Length: > MaxName } ? "strength is too long"
+                : null,
             "MOOD" => string.IsNullOrWhiteSpace(item.Mood) || item.Mood.Length > 32
                 ? "needs a mood"
                 : null,
@@ -186,7 +206,7 @@ public static class EventEndpoints {
         }
     }
 
-    private static Task<List<T>> Latest<T>(DbSet<T> set)
+    private static Task<List<T>> Latest<T>(IQueryable<T> set)
         where T : class, ILoggedEntry =>
         set.AsNoTracking()
             .OrderByDescending(x => EF.Property<long>(x, nameof(ILoggedEntry.TimestampUnixMs)))
@@ -209,5 +229,6 @@ public static class EventEndpoints {
         double? Amount,
         string? Note,
         string? Mood,
-        string? Illness);
+        string? Illness,
+        MedicationInput? Medication = null);
 }

@@ -1,10 +1,13 @@
 package com.this_way_up.rabbit.food
 
+import com.this_way_up.rabbit.events.DoseUnit
 import com.this_way_up.rabbit.events.IllnessEvent
 import com.this_way_up.rabbit.events.IllnessPhase
 import com.this_way_up.rabbit.events.InsulinEvent
 import com.this_way_up.rabbit.events.KetoneEvent
 import com.this_way_up.rabbit.events.LoggedEvent
+import com.this_way_up.rabbit.events.MedicationDose
+import com.this_way_up.rabbit.events.MedicationEvent
 import com.this_way_up.rabbit.events.Mood
 import com.this_way_up.rabbit.events.MoodEvent
 import com.this_way_up.rabbit.events.NoteEvent
@@ -125,13 +128,19 @@ object RestoreDocuments {
         )
     }
 
-    /** A Log Event entry, as the uploader sends it (EventUpload): id, type, timestamp, amount, note, mood, illness. */
+    /** A Log Event entry, as the uploader sends it (EventUpload): id, type, timestamp, amount, note, mood, illness, medication, deletedAt. */
     fun event(o: JSONObject): LoggedEvent? = read {
         val id = o.id()
         val time = o.time("timestamp")
         val note = o.text("note")
         when (o.getString("type")) {
             "INSULIN" -> InsulinEvent(id, time, o.amount() ?: return@read null, note)
+            "MEDICATION" -> {
+                val medication = o.getJSONObject("medication")
+                val amount = o.amount()?.takeIf { it > 0 } ?: return@read null
+                MedicationEvent(id, time, MedicationDose(medication.text("name") ?: return@read null, medication.text("strength"),
+                    amount, DoseUnit.fromCode(medication.text("unit"))), note, o.timeOrNull("deletedAt"))
+            }
             "KETONES" -> KetoneEvent(id, time, o.amount() ?: return@read null, note)
             "MOOD" -> Mood.entries.firstOrNull { it.name == o.text("mood") }?.let { MoodEvent(id, time, it, note) }
             "ILLNESS" -> IllnessPhase.entries.firstOrNull { it.name == o.text("illness") }?.let { IllnessEvent(id, time, it, note) }

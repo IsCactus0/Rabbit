@@ -94,6 +94,8 @@
         <item quantity="other">%1$s units</item>
     </plurals>
     <string name="timeline_insulin_subtitle">Manual insulin entry.</string>
+    <string name="timeline_medication_subtitle">Medication or supplement.</string>
+    <string name="timeline_medication_strength">%1$s each</string>
     <string name="timeline_pump_bolus">Pump bolus</string>
     <string name="timeline_pump_bolus_subtitle">From the pump.</string>
     <string name="timeline_pump_bolus_carbs">From the pump, %1$sg carbs entered.</string>
@@ -149,6 +151,7 @@
     <string name="history_filter_all">All</string>
     <string name="history_filter_meals">Meals</string>
     <string name="history_filter_insulin">Insulin</string>
+    <string name="history_filter_medication">Medication</string>
     <string name="history_filter_activity">Activity</string>
     <string name="history_filter_water">Water</string>
     <string name="history_filter_ketones">Ketones</string>
@@ -170,6 +173,68 @@
     <string name="event_activity">Activity</string>
     <string name="event_activity_hint">Enter how many minutes you were active.</string>
     <string name="event_activity_placeholder">e.g. 25</string>
+    <string name="event_medication">Medication</string>
+    <string name="event_medication_hint">Log what you’ve taken, including supplements. This is a record only: Rabbit doesn’t check doses or interactions.</string>
+    <string name="medication_name">Name</string>
+    <string name="medication_name_placeholder">e.g. Vitamin D</string>
+    <string name="medication_amount">Amount taken</string>
+    <string name="medication_amount_placeholder">e.g. 1</string>
+    <string name="medication_strength">Strength of each (optional)</string>
+    <string name="medication_strength_placeholder">e.g. 25 mcg</string>
+    <string name="medication_time">Taken at</string>
+    <string name="medication_note_placeholder">e.g. With food</string>
+    <string name="medication_logged">MEDICATION</string>
+    <string name="medication_delete_note">To change a dose, delete it and log it again.</string>
+    <string name="dose_unit_tablet">Tablet</string>
+    <string name="dose_unit_capsule">Capsule</string>
+    <string name="dose_unit_ml">mL</string>
+    <string name="dose_unit_mg">mg</string>
+    <string name="dose_unit_mcg">mcg</string>
+    <string name="dose_unit_g">g</string>
+    <string name="dose_unit_puff">Puff</string>
+    <string name="dose_unit_drop">Drop</string>
+    <string name="dose_unit_patch">Patch</string>
+    <string name="dose_unit_other">Dose</string>
+    <plurals name="dose_tablets">
+        <item quantity="one">%1$s tablet</item>
+        <item quantity="other">%1$s tablets</item>
+    </plurals>
+    <plurals name="dose_capsules">
+        <item quantity="one">%1$s capsule</item>
+        <item quantity="other">%1$s capsules</item>
+    </plurals>
+    <plurals name="dose_ml">
+        <item quantity="one">%1$s mL</item>
+        <item quantity="other">%1$s mL</item>
+    </plurals>
+    <plurals name="dose_mg">
+        <item quantity="one">%1$s mg</item>
+        <item quantity="other">%1$s mg</item>
+    </plurals>
+    <plurals name="dose_mcg">
+        <item quantity="one">%1$s mcg</item>
+        <item quantity="other">%1$s mcg</item>
+    </plurals>
+    <plurals name="dose_g">
+        <item quantity="one">%1$s g</item>
+        <item quantity="other">%1$s g</item>
+    </plurals>
+    <plurals name="dose_puffs">
+        <item quantity="one">%1$s puff</item>
+        <item quantity="other">%1$s puffs</item>
+    </plurals>
+    <plurals name="dose_drops">
+        <item quantity="one">%1$s drop</item>
+        <item quantity="other">%1$s drops</item>
+    </plurals>
+    <plurals name="dose_patches">
+        <item quantity="one">%1$s patch</item>
+        <item quantity="other">%1$s patches</item>
+    </plurals>
+    <plurals name="dose_other">
+        <item quantity="one">%1$s dose</item>
+        <item quantity="other">%1$s doses</item>
+    </plurals>
     <string name="event_ketones">Ketones</string>
     <string name="event_ketones_hint">Enter your blood ketone reading, in mmol/L.</string>
     <string name="event_ketones_placeholder">e.g. 0.4</string>
@@ -188,6 +253,7 @@
     <string name="event_insulin_description">A dose you\'ve already taken</string>
     <string name="event_water_description">A drink</string>
     <string name="event_activity_description">Exercise and how long it lasted</string>
+    <string name="event_medication_description">A medication or supplement you\'ve taken</string>
     <string name="event_ketones_description">A blood ketone reading</string>
     <string name="event_mood_description">A personal check-in</string>
     <string name="event_illness_resolve_description">Resolve the current illness period</string>
@@ -901,6 +967,7 @@
     <string name="server_count_calories">Calories records</string>
     <string name="server_count_meals">Meals</string>
     <string name="server_count_insulin">Insulin</string>
+    <string name="server_count_medications">Medications</string>
     <string name="server_count_ketones">Ketones</string>
     <string name="server_count_moods">Moods</string>
     <string name="server_count_illness">Illness</string>

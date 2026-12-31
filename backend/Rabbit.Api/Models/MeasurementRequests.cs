@@ -86,4 +86,12 @@ public record EventInput(
     double? Amount,
     string? Note,
     string? Mood,
-    string? Illness);
+    string? Illness,
+    MedicationInput? Medication = null,
+    DateTimeOffset? DeletedAt = null);
+
+/// <summary>What a MEDICATION event was of; its Amount is how many Units were taken.</summary>
+public record MedicationInput(
+    string Name,
+    string? Strength,
+    string Unit);

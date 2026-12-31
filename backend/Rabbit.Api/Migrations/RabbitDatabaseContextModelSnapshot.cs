@@ -632,6 +632,55 @@ namespace Rabbit.Api.Migrations
                     b.ToTable("MealEntryItems");
                 });
 
+            modelBuilder.Entity("Rabbit.Api.Models.MedicationLog", b =>
+                {
+                    b.Property<long>("ID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Amount")
+                        .HasColumnType("REAL");
+
+                    b.Property<long?>("DeletedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("EventID")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("ReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Strength")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("TimestampUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<long?>("VersionReceivedAtUnixMs")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ID");
+
+                    b.HasIndex("EventID")
+                        .IsUnique();
+
+                    b.HasIndex("TimestampUnixMs");
+
+                    b.ToTable("Medications");
+                });
+
             modelBuilder.Entity("Rabbit.Api.Models.MoodLog", b =>
                 {
                     b.Property<long>("ID")

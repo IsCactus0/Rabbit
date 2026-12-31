@@ -25,6 +25,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SyncSeen::class,
         SyncSettings::class,
         StoredInsulin::class,
+        StoredMedication::class,
         StoredKetones::class,
         StoredMood::class,
         StoredIllness::class,
@@ -33,7 +34,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StoredFood::class,
         StoredSavedMeal::class,
         StoredMealEntry::class],
-    version = 4,
+    version = 5,
     exportSchema = true)
 abstract class RabbitDatabase : RoomDatabase() {
     abstract fun measurements(): MeasurementDao
@@ -46,7 +47,15 @@ abstract class RabbitDatabase : RoomDatabase() {
         /**
          * Every migration, oldest first. Each schema change needs an explicit Migration here.
          */
-        val ALL_MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4) }
+        val ALL_MIGRATIONS: Array<Migration> by lazy { arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5) }
+
+        /** Medication and supplement doses. Nothing already stored changes. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS event_medication (id TEXT NOT NULL, timeMillis INTEGER NOT NULL, name TEXT NOT NULL, strength TEXT, amount REAL NOT NULL, unit TEXT NOT NULL, note TEXT, deletedAt INTEGER, PRIMARY KEY(id))")
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_event_medication_timeMillis ON event_medication (timeMillis)")
+            }
+        }
 
         /**
          * The food database: foods, saved meals and meal entries (nutrition snapshots). Every meal already logged

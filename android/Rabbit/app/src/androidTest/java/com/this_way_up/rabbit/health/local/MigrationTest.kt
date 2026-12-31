@@ -9,8 +9,12 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.this_way_up.rabbit.events.DoseUnit
+import com.this_way_up.rabbit.events.MedicationDose
+import com.this_way_up.rabbit.events.MedicationEvent
 import com.this_way_up.rabbit.food.entry
 import org.junit.runner.RunWith
+import java.time.Instant
 
 /** Builds a real version-1 database from its exported schema, then opens it with every migration. */
 @RunWith(AndroidJUnit4::class)
@@ -69,6 +73,26 @@ class MigrationTest {
                 val queued = migrated.measurements().pendingUploads(10).map { it.kind to it.recordId }.toSet()
                 assertEquals(setOf("event" to "k", "meal_entry" to "m"), queued)
                 assertEquals(listOf("k"), migrated.events().all().map { it.id })
+            } finally { migrated.close() }
+        } finally { context.deleteDatabase(name) }
+    }
+
+    @Test fun version4GainsMedicationAndKeepsWhatWasLogged() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val name = "rabbit-migration-test-4.db"
+        context.deleteDatabase(name)
+        try {
+            createVersion(context, name, 4) { db ->
+                db.execSQL("INSERT INTO event_insulin (id, timeMillis, units, note) VALUES ('i', 1000, 4.5, 'Lunch')")
+                db.execSQL("INSERT INTO upload_queue (kind, packageName, recordId, seq) VALUES ('event', 'rabbit', 'i', 1)")
+            }
+            val migrated = Room.databaseBuilder(context, RabbitDatabase::class.java, name)
+                .addMigrations(*RabbitDatabase.ALL_MIGRATIONS).build()
+            try {
+                val dose = MedicationEvent("m", Instant.ofEpochMilli(2000), MedicationDose("Example", "200 mg", 2.0, DoseUnit.TABLET))
+                migrated.events().save(dose)
+                assertEquals(setOf("i", "m"), migrated.events().all().map { it.id }.toSet())
+                assertEquals(listOf("i"), migrated.measurements().pendingUploads(10).map { it.recordId })
             } finally { migrated.close() }
         } finally { context.deleteDatabase(name) }
     }

@@ -49,6 +49,8 @@ fun HistoryScreen(
     modifier: Modifier = Modifier,
     /** Opens a logged meal's details (meal rows only). */
     onOpenMeal: (String) -> Unit = {},
+    /** Opens a logged medication dose. */
+    onOpenMedication: (String) -> Unit = {},
 ) {
     RabbitScreen(stringResource(R.string.screen_history), state.today, modifier, onOpenSettings = onOpenSettings) {
         DateSelector(state.date, state.today, state.canGoForward, onPreviousDay, onNextDay, onSelectDate)
@@ -72,8 +74,11 @@ fun HistoryScreen(
                 events.forEachIndexed { index, event ->
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         if (index > 0) DashedSeparator()
-                        TimelineRow(event, onClick = if (event.kind == TimelineKind.MEAL && !event.id.startsWith("pending-"))
-                            ({ onOpenMeal(event.id) }) else null)
+                        TimelineRow(event, onClick = when {
+                            event.kind == TimelineKind.MEAL && !event.id.startsWith("pending-") -> ({ onOpenMeal(event.id) })
+                            event.kind == TimelineKind.MEDICATION -> ({ onOpenMedication(event.id) })
+                            else -> null
+                        })
                     }
                 }
             }

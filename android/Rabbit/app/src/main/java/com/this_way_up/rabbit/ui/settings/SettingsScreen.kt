@@ -656,7 +656,7 @@ private fun RestoreSheet(server: ServerSyncViewModel, onClose: () -> Unit) {
     val counts = when {
         source != null -> stringResource(R.string.settings_restore_counts,
             numbers.format(source.foods), numbers.format(source.savedMeals), numbers.format(source.meals),
-            numbers.format(source.insulinDoses + source.ketones + source.moods + source.illnesses + source.notes))
+            numbers.format(source.insulinDoses + source.medications + source.ketones + source.moods + source.illnesses + source.notes))
         error != null -> stringResource(R.string.settings_restore_unreachable, error)
         else -> stringResource(R.string.settings_restore_counting)
     }

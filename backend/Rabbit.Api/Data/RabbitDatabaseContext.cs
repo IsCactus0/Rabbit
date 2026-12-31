@@ -28,6 +28,7 @@ public class RabbitDatabaseContext(
     // One row per food eaten, rebuilt from MealEntries (Models/MealEntryItem.cs).
     public DbSet<MealEntryItem> MealEntryItems => Set<MealEntryItem>();
     public DbSet<InsulinLog> InsulinDoses => Set<InsulinLog>();
+    public DbSet<MedicationLog> Medications => Set<MedicationLog>();
     public DbSet<KetoneLog> Ketones => Set<KetoneLog>();
     public DbSet<MoodLog> Moods => Set<MoodLog>();
     public DbSet<IllnessLog> Illnesses => Set<IllnessLog>();
@@ -82,6 +83,7 @@ public class RabbitDatabaseContext(
         modelBuilder.ApplyConfiguration(new ShadowForecastEvaluationConfiguration());
 
         Logged<InsulinLog>(modelBuilder);
+        Logged<MedicationLog>(modelBuilder);
         Logged<KetoneLog>(modelBuilder);
         Logged<MoodLog>(modelBuilder);
         Logged<IllnessLog>(modelBuilder);

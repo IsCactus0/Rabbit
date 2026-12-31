@@ -188,9 +188,13 @@ internal fun QuickMealForm(
     }
 }
 
-/** Shared date and time input for the quick form and the full composer. */
+/** Shared date and time input for the quick form, the full composer and the medication form. */
 @Composable
-internal fun MealPrototypeTimeField(value: Instant, onSelect: (Instant) -> Unit) {
+internal fun MealPrototypeTimeField(
+    value: Instant,
+    label: String = stringResource(R.string.prototype_eaten_time),
+    onSelect: (Instant) -> Unit,
+) {
     val zone = remember { ZoneId.systemDefault() }
     val shown = value.atZone(zone)
     val formatter = remember { DateTimeFormatter.ofPattern("dd/MM/yyyy hh:mm a") }
@@ -222,7 +226,7 @@ internal fun MealPrototypeTimeField(value: Instant, onSelect: (Instant) -> Unit)
     }
     Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
         Text(
-            stringResource(R.string.prototype_eaten_time).uppercase(),
+            label.uppercase(),
             style = RabbitType.SheetHint.copy(fontSize = 11.sp, fontWeight = FontWeight.Normal),
             color = Color(0xFF777777),
         )

@@ -54,6 +54,7 @@ public class RecordRevision {
 public static class RecordKinds {
     public const string Meal = "MEAL";
     public const string Insulin = "INSULIN";
+    public const string Medication = "MEDICATION";
     public const string Ketones = "KETONES";
     public const string Mood = "MOOD";
     public const string Illness = "ILLNESS";

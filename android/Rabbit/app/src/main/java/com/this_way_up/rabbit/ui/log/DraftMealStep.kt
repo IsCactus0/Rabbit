@@ -838,7 +838,7 @@ private fun PrototypeMealDetails(
         }
     }
     Spacer(Modifier.height(13.dp))
-    MealPrototypeTimeField(displayedTime ?: Instant.now(), onTimeSelected)
+    MealPrototypeTimeField(displayedTime ?: Instant.now(), onSelect = onTimeSelected)
     Spacer(Modifier.height(13.dp))
     MealPrototypeInput(
         stringResource(R.string.prototype_notes_optional),

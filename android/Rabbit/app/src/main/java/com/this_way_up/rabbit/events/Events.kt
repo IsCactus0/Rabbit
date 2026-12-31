@@ -31,6 +31,8 @@ enum class EventInput {
     TEXT,
     /** One of the [Mood]s, plus an optional description. */
     MOOD,
+    /** A medication or supplement: its name, strength, amount, unit and time. */
+    MEDICATION,
     /** Starts an illness period (with an optional description), or resolves the active one. */
     ILLNESS,
 }
@@ -45,6 +47,7 @@ enum class EventType(
 ) {
     MEAL(R.string.event_meal, R.string.event_meal_hint, R.string.event_meal_placeholder, EventInput.NUMBER),
     INSULIN(R.string.event_insulin, R.string.event_insulin_hint, R.string.event_insulin_placeholder, EventInput.NUMBER),
+    MEDICATION(R.string.event_medication, R.string.event_medication_hint, R.string.medication_name_placeholder, EventInput.MEDICATION),
     WATER(R.string.event_water, R.string.event_water_hint, R.string.event_water_placeholder, EventInput.NUMBER),
     ACTIVITY(R.string.event_activity, R.string.event_activity_hint, R.string.event_activity_placeholder, EventInput.NUMBER),
     KETONES(R.string.event_ketones, R.string.event_ketones_hint, R.string.event_ketones_placeholder, EventInput.NUMBER),
@@ -80,6 +83,10 @@ data class EventDraft(
     val illness: IllnessPhase? = null,
     /** Activity only: the Health Connect exercise type it's saved as (see ExerciseCategory.loggedExerciseType). */
     val exerciseType: Int? = null,
+    /** Medication only: what was taken. */
+    val medication: MedicationDose? = null,
+    /** When it happened, for types that ask. Null means when it's saved. */
+    val time: Instant? = null,
 )
 
 /**
@@ -132,6 +139,7 @@ fun EventDraft.toEvent(id: String, time: Instant): LoggedEvent? {
         // Meals are meal entries with their own nutrition snapshot (food/), built by the meal composer.
         EventType.MEAL -> null
         EventType.INSULIN -> amount?.let { InsulinEvent(id, time, it, words) }
+        EventType.MEDICATION -> medication?.let { MedicationEvent(id, time, it, words) }
         EventType.KETONES -> amount?.let { KetoneEvent(id, time, it, words) }
         EventType.MOOD -> mood?.let { MoodEvent(id, time, it, words) }
         EventType.ILLNESS -> illness?.let { IllnessEvent(id, time, it, words) }
@@ -141,7 +149,7 @@ fun EventDraft.toEvent(id: String, time: Instant): LoggedEvent? {
 }
 
 /** Everything that can appear on the timeline: logged events plus sleep from Health Connect. */
-enum class TimelineKind { MEAL, INSULIN, WATER, ACTIVITY, KETONES, MOOD, ILLNESS, NOTE, SLEEP }
+enum class TimelineKind { MEAL, INSULIN, MEDICATION, WATER, ACTIVITY, KETONES, MOOD, ILLNESS, NOTE, SLEEP }
 
 /**
  * One timeline row: "Lunch • 45g carbs", "Manual meal entry.", at [time]. Mood rows carry their [mood]'s icon. The
@@ -213,6 +221,9 @@ fun LoggedEvent.toTimeline(): TimelineEvent = when (this) {
     is InsulinEvent -> TimelineEvent(id, TimelineKind.INSULIN, text(R.string.timeline_insulin),
         plural(R.plurals.timeline_insulin_units, if (units == 1.0) 1 else 2, formatAmount(units)),
         note?.let(::raw) ?: text(R.string.timeline_insulin_subtitle), time)
+    is MedicationEvent -> TimelineEvent(id, TimelineKind.MEDICATION, raw(dose.name), dose.amountText(),
+        listOfNotNull(dose.strength?.let { text(R.string.timeline_medication_strength, it) }, note?.let(::raw)).joined()
+            ?: text(R.string.timeline_medication_subtitle), time)
     is KetoneEvent -> TimelineEvent(id, TimelineKind.KETONES, text(R.string.timeline_ketones),
         text(R.string.timeline_ketones_value, ketoneText(mmolPerLiter)),
         note?.let(::raw) ?: text(R.string.timeline_ketones_subtitle), time)

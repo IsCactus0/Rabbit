@@ -7,6 +7,7 @@ import com.this_way_up.rabbit.ui.catalogue.CatalogueScreen
 import com.this_way_up.rabbit.ui.log.MealLogRequest
 import com.this_way_up.rabbit.ui.log.MealLogScreen
 import com.this_way_up.rabbit.ui.log.MealDetailSheet
+import com.this_way_up.rabbit.ui.log.MedicationDetailSheet
 import com.this_way_up.rabbit.ui.log.MealLogViewModel
 import com.this_way_up.rabbit.data.remote.ServerUploadScheduler
 import android.content.Intent
@@ -38,6 +39,7 @@ import kotlinx.coroutines.launch
 import androidx.health.connect.client.PermissionController
 import com.this_way_up.rabbit.data.remote.ServerSyncViewModel
 import com.this_way_up.rabbit.events.EventType
+import com.this_way_up.rabbit.events.MedicationEvent
 import com.this_way_up.rabbit.notifications.Notifications
 import com.this_way_up.rabbit.notifications.Reminders
 import com.this_way_up.rabbit.pump.PumpViewModel
@@ -164,6 +166,8 @@ private fun RabbitApp(
     // A logged meal's detail sheet, and the meal being edited in the Log Event sheet.
     var mealDetailId by rememberSaveable { mutableStateOf<String?>(null) }
     var editingMeal by remember { mutableStateOf<MealEntry?>(null) }
+    // A logged medication dose's detail sheet.
+    var medicationId by rememberSaveable { mutableStateOf<String?>(null) }
     val openMeal: (String) -> Unit = { id -> mealDetailId = id }
     // The meal the log-from-catalogue screen is editing (null to log a new one). Kept while it slides away.
     var mealLog by remember { mutableStateOf<MealLogRequest?>(null) }
@@ -256,7 +260,8 @@ private fun RabbitApp(
         requestedType = logRequest ?: cardLogType, onRequestHandled = { onLogRequestHandled(); cardLogType = null },
         meals = meals, editingMeal = editingMeal,
         // The meal form's "Log from Snacks": Snacks is where ingredients and recipes are chosen and logged.
-        onLogFromCatalogue = { logOpen = false; editingMeal = null; openMealLog(MealLogRequest.Draft) }) {
+        onLogFromCatalogue = { logOpen = false; editingMeal = null; openMealLog(MealLogRequest.Draft) },
+        recentMedications = home.state.recentMedications) {
         // A logged meal, from History or Recent Events: its recorded nutrition, with Edit and Delete.
         val detail = mealDetailId?.let(meals::meal)
         // Keep the last meal shown while the sheet slides away.
@@ -274,6 +279,15 @@ private fun RabbitApp(
                     },
                     onDelete = { meals.deleteMeal(entry.id); mealDetailId = null },
                 )
+            }
+        }
+        val medication = medicationId?.let(home::medication)
+        var lastMedication by remember { mutableStateOf<MedicationEvent?>(null) }
+        SideEffect { if (medication != null) lastMedication = medication }
+        RabbitSheet(visible = medication != null && !logOpen, onDismiss = { medicationId = null }) {
+            (medication ?: lastMedication)?.let { event ->
+                MedicationDetailSheet(event, onClose = { medicationId = null },
+                    onDelete = { home.deleteMedication(event.id); medicationId = null })
             }
         }
         // Every screen but Sources shows the Connections button, which opens Sources.
@@ -306,6 +320,7 @@ private fun RabbitApp(
                             onResolveIllness = home::resolveIllness,
                             onOpenMeal = openMeal,
                             onDismissIllness = home::dismissIllnessPrompt,
+                            onOpenMedication = { medicationId = it },
                         )
                         Tab.HISTORY -> HistoryScreen(
                             history.state.copy(pump = pump.state.events, pumpDataUntil = pump.state.dataUntil),
@@ -313,6 +328,7 @@ private fun RabbitApp(
                             onNextDay = history::nextDay,
                             onSelectDate = history::selectDate,
                             onSelectFilter = history::selectFilter,
+                            onOpenMedication = { medicationId = it },
                             onOpenSettings = openSettings,
                             onOpenMeal = openMeal,
                         )

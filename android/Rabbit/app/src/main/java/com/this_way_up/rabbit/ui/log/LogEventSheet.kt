@@ -30,6 +30,7 @@ import com.this_way_up.rabbit.events.EventInput
 import com.this_way_up.rabbit.events.EventType
 import com.this_way_up.rabbit.events.IllnessEpisode
 import com.this_way_up.rabbit.events.IllnessPhase
+import com.this_way_up.rabbit.events.MedicationDose
 import com.this_way_up.rabbit.events.Mood
 import com.this_way_up.rabbit.events.spanText
 import com.this_way_up.rabbit.ui.components.icon
@@ -72,6 +73,8 @@ fun LogEventHost(
     editingMeal: MealEntry? = null,
     /** The meal form's "Log from Snacks": closes the sheet and opens that screen. */
     onLogFromCatalogue: () -> Unit = {},
+    /** Medications logged before, for the medication form. */
+    recentMedications: List<MedicationDose> = emptyList(),
     content: @Composable () -> Unit,
 ) {
     SheetHost {
@@ -91,6 +94,7 @@ fun LogEventHost(
                     onRequestHandled = onRequestHandled,
                     meals = meals,
                     onLogFromCatalogue = onLogFromCatalogue,
+                    recentMedications = recentMedications,
                 )
             }
         }
@@ -102,6 +106,7 @@ fun LogEventHost(
 private fun EventType.description(activeIllness: IllnessEpisode?): Int = when (this) {
     EventType.MEAL -> R.string.event_meal_description
     EventType.INSULIN -> R.string.event_insulin_description
+    EventType.MEDICATION -> R.string.event_medication_description
     EventType.WATER -> R.string.event_water_description
     EventType.ACTIVITY -> R.string.event_activity_description
     EventType.KETONES -> R.string.event_ketones_description
@@ -125,6 +130,7 @@ private fun LogEventSheet(
     onRequestHandled: () -> Unit,
     meals: MealLogViewModel,
     onLogFromCatalogue: () -> Unit,
+    recentMedications: List<MedicationDose>,
 ) {
     /** Null while choosing a type. */
     var type by rememberSaveable { mutableStateOf<EventType?>(null) }
@@ -169,8 +175,9 @@ private fun LogEventSheet(
         EventInput.TEXT -> trimmed.isNotEmpty()
         EventInput.MOOD -> mood != null
         EventInput.ILLNESS -> true
+        EventInput.MEDICATION -> false // Its form has its own button.
     }
-    val submit = {
+    val submit = submit@{
         if (valid) {
             onAdd(
                 when (current.input) {
@@ -184,6 +191,7 @@ private fun LogEventSheet(
                     EventInput.ILLNESS ->
                         if (activeIllness != null) EventDraft(current, illness = IllnessPhase.RESOLVED)
                         else EventDraft(current, note = trimmed.ifEmpty { null }, illness = IllnessPhase.STARTED)
+                    EventInput.MEDICATION -> return@submit
                 },
             )
             text = ""
@@ -235,7 +243,12 @@ private fun LogEventSheet(
                 }
                 return@Column
             }
+            if (current == EventType.MEDICATION) {
+                MedicationForm(recentMedications, onAdd = { onAdd(it); close() })
+                return@Column
+            }
             when (current.input) {
+                EventInput.MEDICATION -> Unit
                 EventInput.NUMBER, EventInput.TEXT -> {
                     if (current == EventType.ACTIVITY) {
                         // The same sliding segmented control as the Insights cards, in the Exercise card's groups.

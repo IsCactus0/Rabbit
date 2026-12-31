@@ -3,6 +3,7 @@ package com.this_way_up.rabbit.ui.home
 import androidx.annotation.StringRes
 import com.this_way_up.rabbit.R
 import com.this_way_up.rabbit.events.IllnessEpisode
+import com.this_way_up.rabbit.events.MedicationDose
 import com.this_way_up.rabbit.events.TimelineEvent
 import com.this_way_up.rabbit.events.TimelineKind
 import com.this_way_up.rabbit.health.glucose.GlucosePrediction
@@ -27,7 +28,7 @@ val PREDICTION_HORIZON: Duration = Duration.ofHours(1)
 /** The Feeling Better card was put off on [on] for the illness that started at [illnessStart]. */
 data class IllnessDismissal(val illnessStart: Instant, val on: LocalDate)
 
-private val GLUCOSE_MARKER_KINDS = setOf(TimelineKind.MEAL, TimelineKind.INSULIN, TimelineKind.KETONES,
+private val GLUCOSE_MARKER_KINDS = setOf(TimelineKind.MEAL, TimelineKind.INSULIN, TimelineKind.MEDICATION, TimelineKind.KETONES,
     TimelineKind.MOOD, TimelineKind.ILLNESS, TimelineKind.NOTE)
 
 /** How many rows Recent Events shows. */
@@ -53,6 +54,8 @@ data class HomeState(
     val sleepEvents: List<TimelineEvent> = emptyList(),
     /** Everything logged from the Log Event sheet, newest first. */
     val loggedEvents: List<TimelineEvent> = emptyList(),
+    /** Medications logged before, to offer in the Log Event sheet. */
+    val recentMedications: List<MedicationDose> = emptyList(),
     /** The insulin pump's boluses, from the Rabbit server. */
     val pumpEvents: List<TimelineEvent> = emptyList(),
     /** How far the pump's data reaches; it arrives hours late. Null without a pump. */
@@ -79,7 +82,7 @@ data class HomeState(
     val glucoseTrend: GlucoseTrend? get() = glucoseTrend(glucoseDay)
 
     /**
-     * Logged events marked on the glucose chart: meals, insulin (pump boluses too), ketones, mood, illness and notes. Drinks are left
+     * Logged events marked on the glucose chart: meals, insulin (pump boluses too), medication, ketones, mood, illness and notes. Drinks are left
      * out (a smart bottle can log dozens a day) and activity is shown as its workout's shaded region instead.
      */
     val glucoseMarkers: List<TimelineEvent>

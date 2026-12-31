@@ -81,6 +81,8 @@ fun HomeScreen(
     onDismissIllness: () -> Unit = {},
     /** Opens a logged meal's details. */
     onOpenMeal: (String) -> Unit = {},
+    /** Opens a logged medication dose. */
+    onOpenMedication: (String) -> Unit = {},
 ) {
     // Keeps "5 minutes ago" and the chart's "Now" current between data refreshes.
     val now by produceState(Instant.now()) {
@@ -138,7 +140,7 @@ fun HomeScreen(
             state.lastNightSleep,
         )
 
-        RecentEventsCard(state.recentEvents, onOpenHistory, onLogEvent, onOpenMeal)
+        RecentEventsCard(state.recentEvents, onOpenHistory, onLogEvent, onOpenMeal, onOpenMedication)
     }
 }
 
@@ -210,7 +212,8 @@ private fun PromptButton(label: String, background: Color, content: Color, onCli
  * Event sheet on its list of types. The arrow opens History.
  */
 @Composable
-private fun RecentEventsCard(events: List<TimelineEvent>, onOpenHistory: () -> Unit, onLogEvent: () -> Unit, onOpenMeal: (String) -> Unit) {
+private fun RecentEventsCard(events: List<TimelineEvent>, onOpenHistory: () -> Unit, onLogEvent: () -> Unit, onOpenMeal: (String) -> Unit,
+    onOpenMedication: (String) -> Unit) {
     RabbitCard(stringResource(R.string.recent_events), onOpen = onOpenHistory, openLabel = stringResource(R.string.recent_events_open_history), spacing = 5.dp) {
         if (events.isEmpty()) {
             Text(
@@ -227,7 +230,11 @@ private fun RecentEventsCard(events: List<TimelineEvent>, onOpenHistory: () -> U
             events.forEachIndexed { index, event ->
                 Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     if (index > 0) DashedSeparator()
-                    TimelineRow(event, showDay = true, onClick = if (event.kind == TimelineKind.MEAL) ({ onOpenMeal(event.id) }) else null)
+                    TimelineRow(event, showDay = true, onClick = when (event.kind) {
+                        TimelineKind.MEAL -> ({ onOpenMeal(event.id) })
+                        TimelineKind.MEDICATION -> ({ onOpenMedication(event.id) })
+                        else -> null
+                    })
                 }
             }
         }

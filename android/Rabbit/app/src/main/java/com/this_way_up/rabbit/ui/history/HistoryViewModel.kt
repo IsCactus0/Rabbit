@@ -40,6 +40,7 @@ enum class HistoryFilter(@StringRes val label: Int, val kinds: Set<TimelineKind>
     ALL(R.string.history_filter_all, null),
     MEALS(R.string.history_filter_meals, setOf(TimelineKind.MEAL)),
     INSULIN(R.string.history_filter_insulin, setOf(TimelineKind.INSULIN)),
+    MEDICATION(R.string.history_filter_medication, setOf(TimelineKind.MEDICATION)),
     ACTIVITY(R.string.history_filter_activity, setOf(TimelineKind.ACTIVITY)),
     WATER(R.string.history_filter_water, setOf(TimelineKind.WATER)),
     KETONES(R.string.history_filter_ketones, setOf(TimelineKind.KETONES)),

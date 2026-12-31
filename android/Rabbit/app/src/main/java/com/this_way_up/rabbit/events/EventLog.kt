@@ -94,6 +94,19 @@ class EventLog private constructor(context: Context) {
         }
     }
 
+    /** Deletes a medication dose. Like a meal, it's kept, marked deleted, so the deletion reaches the server. */
+    suspend fun deleteMedication(id: String) {
+        ensureLoaded()
+        mutex.withLock {
+            withContext(Dispatchers.IO) {
+                val existing = dao.find(id) as? MedicationEvent ?: return@withContext
+                save(listOf(existing.copy(deletedAt = Instant.now())))
+            }
+            state.value = state.value.filterNot { it.id == id }
+            ServerUploadScheduler.uploadSoon(appContext)
+        }
+    }
+
     /**
      * Applies meal entries and events from the server (Restore from Server). A meal entry replaces this phone's copy
      * only when there's none or the server's is newer; events are never edited, so only missing ones are added.
@@ -111,12 +124,15 @@ class EventLog private constructor(context: Context) {
                         if (restoreApplies(local, entry.version)) foodDao.upsert(entry.stored())
                         mealCounts += restoreOutcome(local, entry.version)
                     }
-                    val known = dao.all().mapTo(HashSet()) { it.id }
+                    val known = dao.all().mapTo(HashSet()) { it.id } + dao.deletedMedicationIds()
                     var eventCounts = RestoreCounts()
                     for (event in events) {
                         if (event is MealEvent) continue
                         eventCounts += if (event.id in known) RestoreOutcome.UNCHANGED
-                            else { dao.save(event); RestoreOutcome.ADDED }
+                            else {
+                                dao.save(event)
+                                if (event is MedicationEvent && event.deletedAt != null) RestoreOutcome.QUIET else RestoreOutcome.ADDED
+                            }
                     }
                     mealCounts to eventCounts
                 }
@@ -128,6 +144,9 @@ class EventLog private constructor(context: Context) {
 
     /** The meal entry with [id] (null once deleted). */
     fun meal(id: String): MealEntry? = (state.value.firstOrNull { it.id == id } as? MealEvent)?.entry
+
+    /** The medication dose with [id] (null once deleted). */
+    fun medication(id: String): MedicationEvent? = state.value.firstOrNull { it.id == id } as? MedicationEvent
 
     private suspend fun meals(): List<MealEvent> = foodDao.mealEntries().map { MealEvent(it.entry()) }
 

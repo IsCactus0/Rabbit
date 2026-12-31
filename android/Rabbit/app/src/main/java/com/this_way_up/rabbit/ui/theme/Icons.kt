@@ -65,6 +65,9 @@ object Icons {
         @Composable get() = ImageVector.vectorResource(R.drawable.insulin_icon)
     val Intelligence: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.intelligence_icon)
+    /** Medications and supplements. */
+    val Medication: ImageVector
+        @Composable get() = ImageVector.vectorResource(R.drawable.medication)
     val Ketones: ImageVector
         @Composable get() = ImageVector.vectorResource(R.drawable.ketones_icon)
     /** Lunch meals. */

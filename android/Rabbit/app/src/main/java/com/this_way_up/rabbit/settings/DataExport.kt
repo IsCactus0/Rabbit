@@ -44,6 +44,7 @@ object DataExport {
                 val (value, valueUnit, detail) = when (e) {
                     is MealEvent -> Triple(e.entry.carbohydrate?.toString() ?: "", "g carbohydrate", mealDetail(app, e.entry))
                     is InsulinEvent -> Triple(e.units.toString(), "units", e.note)
+                    is MedicationEvent -> Triple(e.dose.amount.toString(), e.dose.unit.code, listOfNotNull(e.dose.name, e.dose.strength, e.note).joinToString("; "))
                     is KetoneEvent -> Triple(ketoneText(e.mmolPerLiter), "mmol/L", e.note)
                     is MoodEvent -> Triple(e.mood.name.lowercase(), "", e.note)
                     is IllnessEvent -> Triple(e.phase.name.lowercase(), "", e.note)

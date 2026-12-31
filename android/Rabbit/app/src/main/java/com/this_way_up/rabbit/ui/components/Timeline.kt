@@ -26,6 +26,7 @@ val TimelineKind.icon: ImageVector
         TimelineKind.INSULIN -> Icons.Insulin
         TimelineKind.WATER -> Icons.WaterBottle
         TimelineKind.ACTIVITY -> Icons.Exercise
+        TimelineKind.MEDICATION -> Icons.Medication
         TimelineKind.KETONES -> Icons.Ketones
         TimelineKind.MOOD -> Icons.MoodNeutral
         TimelineKind.ILLNESS -> Icons.Illness
@@ -40,6 +41,7 @@ val EventType.icon: ImageVector
         EventType.INSULIN -> Icons.Insulin
         EventType.WATER -> Icons.WaterBottle
         EventType.ACTIVITY -> Icons.Exercise
+        EventType.MEDICATION -> Icons.Medication
         EventType.KETONES -> Icons.Ketones
         EventType.MOOD -> Icons.MoodNeutral
         EventType.ILLNESS -> Icons.Illness

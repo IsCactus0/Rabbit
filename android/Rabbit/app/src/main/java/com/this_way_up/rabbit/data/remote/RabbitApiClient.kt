@@ -1,6 +1,7 @@
 package com.this_way_up.rabbit.data.remote
 
 import com.this_way_up.rabbit.R
+import com.this_way_up.rabbit.events.MedicationDose
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -157,6 +158,7 @@ data class RabbitServerStatus(
     val events: Int = 0,
     val meals: Int = 0,
     val insulinDoses: Int = 0,
+    val medications: Int = 0,
     val ketones: Int = 0,
     val moods: Int = 0,
     val illnesses: Int = 0,
@@ -175,6 +177,7 @@ data class RabbitServerStatus(
         R.string.server_count_calories to caloriesRecords,
         R.string.server_count_meals to meals,
         R.string.server_count_insulin to insulinDoses,
+        R.string.server_count_medications to medications,
         R.string.server_count_ketones to ketones,
         R.string.server_count_moods to moods,
         R.string.server_count_illness to illnesses,
@@ -253,7 +256,9 @@ data class EventUpload(
     val amount: Double?,
     val note: String?,
     val mood: String?,
-    val illness: String?
+    val illness: String?,
+    val medication: MedicationDose? = null,
+    val deletedAt: Instant? = null,
 )
 
 /** One step-count interval, as Rabbit.Api's StepInput; (source, recordID) identifies it. */
@@ -619,6 +624,7 @@ class RabbitApiClient(
                     events = json.optInt("events"),
                     meals = json.optInt("meals"),
                     insulinDoses = json.optInt("insulinDoses"),
+                    medications = json.optInt("medications"),
                     ketones = json.optInt("ketones"),
                     moods = json.optInt("moods"),
                     illnesses = json.optInt("illnesses"),
@@ -752,6 +758,10 @@ class RabbitApiClient(
                 put("note", e.note ?: JSONObject.NULL)
                 put("mood", e.mood ?: JSONObject.NULL)
                 put("illness", e.illness ?: JSONObject.NULL)
+                e.medication?.let {
+                    put("medication", JSONObject().put("name", it.name).put("strength", it.strength ?: JSONObject.NULL).put("unit", it.unit.code))
+                }
+                e.deletedAt?.let { put("deletedAt", iso(it)) }
             })
         }
         return post("/api/events", body, events.size)

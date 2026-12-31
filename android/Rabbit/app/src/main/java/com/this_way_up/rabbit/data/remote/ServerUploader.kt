@@ -10,6 +10,7 @@ import com.this_way_up.rabbit.events.InsulinEvent
 import com.this_way_up.rabbit.events.KetoneEvent
 import com.this_way_up.rabbit.events.LoggedEvent
 import com.this_way_up.rabbit.events.MealEvent
+import com.this_way_up.rabbit.events.MedicationEvent
 import com.this_way_up.rabbit.events.MoodEvent
 import com.this_way_up.rabbit.events.NoteEvent
 import com.this_way_up.rabbit.health.MeasurementType
@@ -267,6 +268,7 @@ class ServerUploader(context: Context, private val database: RabbitDatabase) {
             // Meals go to /api/meal-entries with their nutrition snapshot, never through /api/events.
             is MealEvent -> null
             is InsulinEvent -> EventUpload(id, name, time, units, note, null, null)
+            is MedicationEvent -> EventUpload(id, name, time, dose.amount, note, null, null, dose, deletedAt)
             is KetoneEvent -> EventUpload(id, name, time, mmolPerLiter, note, null, null)
             is MoodEvent -> EventUpload(id, name, time, null, note, mood.name, null)
             is IllnessEvent -> EventUpload(id, name, time, null, note, null, phase.name)

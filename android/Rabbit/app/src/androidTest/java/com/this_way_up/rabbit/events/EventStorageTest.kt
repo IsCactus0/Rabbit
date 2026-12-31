@@ -28,6 +28,7 @@ class EventStorageTest {
     @Test fun everyTypeRoundTrips() = runBlocking {
         val events = listOf(
             InsulinEvent("insulin", t, 4.5, "Before lunch"),
+            MedicationEvent("medication", t, MedicationDose("Example", "200 mg", 0.5, DoseUnit.TABLET), "With food"),
             KetoneEvent("ketones", t, 0.4),
             MoodEvent("mood", t, Mood.CALM, "After a walk"),
             IllnessEvent("illness", t, IllnessPhase.STARTED, "Sore throat"),
@@ -44,6 +45,15 @@ class EventStorageTest {
         db.events().save(KetoneEvent("k", t, 0.4))
         db.events().save(KetoneEvent("k", t, 1.2))
         assertEquals(listOf(KetoneEvent("k", t, 1.2)), db.events().all())
+    }
+
+    @Test fun aDeletedDoseIsHiddenButStillFoundForUpload() = runBlocking {
+        val dose = MedicationEvent("m", t, MedicationDose("Example", null, 1.0, DoseUnit.PUFF))
+        db.events().save(dose)
+        db.events().save(dose.copy(deletedAt = t.plusSeconds(60)))
+        assertEquals(emptyList<LoggedEvent>(), db.events().all())
+        assertEquals(t.plusSeconds(60), (db.events().find("m") as MedicationEvent).deletedAt)
+        assertEquals(listOf("m"), db.events().deletedMedicationIds())
     }
 
     @Test fun waterAndActivityAreNotEvents() {

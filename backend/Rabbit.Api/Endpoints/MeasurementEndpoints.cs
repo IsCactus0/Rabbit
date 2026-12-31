@@ -28,6 +28,7 @@ public static class MeasurementEndpoints {
                 Foods = await database.Foods.CountAsync(x => x.DeletedAtUnixMs == null),
                 SavedMeals = await database.SavedMeals.CountAsync(x => x.DeletedAtUnixMs == null),
                 InsulinDoses = await database.InsulinDoses.CountAsync(),
+                Medications = await database.Medications.CountAsync(x => x.DeletedAtUnixMs == null),
                 Ketones = await database.Ketones.CountAsync(),
                 Moods = await database.Moods.CountAsync(),
                 Illnesses = await database.Illnesses.CountAsync(),

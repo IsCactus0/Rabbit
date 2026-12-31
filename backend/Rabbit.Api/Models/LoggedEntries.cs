@@ -23,6 +23,32 @@ public class InsulinLog : ILoggedEntry {
     public string? Note { get; set; }
 }
 
+/// <summary>
+/// A dose of a medication or supplement, as it was logged. Unlike the other kinds it can be deleted in the app: the
+/// row stays, marked with when, so anything reading doses must leave those out. A dose that isn't logged may still
+/// have been taken.
+/// </summary>
+public class MedicationLog : ILoggedEntry {
+    public long ID { get; set; }
+    public string EventID { get; set; } = string.Empty;
+    public long TimestampUnixMs { get; set; }
+    public long? ReceivedAtUnixMs { get; set; }
+    public long? VersionReceivedAtUnixMs { get; set; }
+
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The strength of one unit, as typed ("200 mg"). Null when it wasn't given.</summary>
+    public string? Strength { get; set; }
+
+    /// <summary>How many of <see cref="Unit"/> were taken.</summary>
+    public double Amount { get; set; }
+
+    /// <summary>One of the app's DoseUnit codes ("tablet", "ml", "puff"...).</summary>
+    public string Unit { get; set; } = string.Empty;
+    public string? Note { get; set; }
+    public long? DeletedAtUnixMs { get; set; }
+}
+
 /// <summary>A blood ketone reading.</summary>
 public class KetoneLog : ILoggedEntry {
     public long ID { get; set; }

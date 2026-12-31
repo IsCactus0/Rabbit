@@ -16,6 +16,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.this_way_up.rabbit.events.EventLog
 import com.this_way_up.rabbit.events.EventDraft
+import com.this_way_up.rabbit.events.MedicationEvent
+import com.this_way_up.rabbit.events.recentMedications
 import com.this_way_up.rabbit.events.activeIllness
 import com.this_way_up.rabbit.events.healthTimeline
 import com.this_way_up.rabbit.events.timeline
@@ -88,6 +90,7 @@ class HomeViewModel(
             // Drinks and activity not yet in Health Connect show as waiting rows until they are.
             combine(eventLog.events, manualHealth.pending) { events, pending -> events to pending }.collect { (events, pending) ->
                 state = state.copy(loggedEvents = (timeline(events) + pendingTimeline(pending)).sortedByDescending { it.time },
+                    recentMedications = recentMedications(events),
                     activeIllness = activeIllness(events),
                     illnessPeriods = illnessEpisodes(events).map { GlucoseChartPeriod(it.start, it.end, text(R.string.chart_period_unwell), PeriodKind.ILLNESS) })
             }
@@ -106,9 +109,16 @@ class HomeViewModel(
         }
     }
 
-    /** Saves an event from the Log Event sheet, timed now. Recent Events and History update from [EventLog]. */
+    /** Saves an event from the Log Event sheet, timed now unless it says when. Recent Events and History update from [EventLog]. */
     fun addEvent(draft: EventDraft) {
-        viewModelScope.launch { eventLog.add(draft, Instant.now()) }
+        viewModelScope.launch { eventLog.add(draft, draft.time ?: Instant.now()) }
+    }
+
+    /** A logged medication dose, for its detail sheet (null once deleted). */
+    fun medication(id: String): MedicationEvent? = eventLog.medication(id)
+
+    fun deleteMedication(id: String) {
+        viewModelScope.launch { eventLog.deleteMedication(id) }
     }
 
     /** Feeling Better → "Yes, I'm better": resolves the active illness, as the Log Event sheet's Resolve does. */

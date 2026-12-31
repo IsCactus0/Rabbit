@@ -18,8 +18,8 @@ public static class RestoreEndpoints {
     public const int DefaultLimit = 500;
     public const int MaxLimit = 1000;
 
-    /// <summary>The event tables in paging order; an events cursor is "table:row".</summary>
-    private static readonly string[] EventTypes = ["INSULIN", "KETONES", "MOOD", "ILLNESS", "NOTE"];
+    /// <summary>The event tables in paging order; an events cursor is "table:row", so new tables go at the end.</summary>
+    private static readonly string[] EventTypes = ["INSULIN", "KETONES", "MOOD", "ILLNESS", "NOTE", "MEDICATION"];
 
     public record Page<T>(IReadOnlyList<T> Items, string? Next);
 
@@ -70,7 +70,7 @@ public static class RestoreEndpoints {
             Time(x.CreatedAtUnixMs), Time(x.UpdatedAtUnixMs), Time(x.DeletedAtUnixMs)));
     }
 
-    /// <summary>Log Event entries of every type, one table after another. They aren't edited or deleted, so they have no updatedAt.</summary>
+    /// <summary>Log Event entries of every type, one table after another. They aren't edited, so they have no updatedAt; only medication can be deleted.</summary>
     public static async Task<Page<EventInput>> Events(RabbitDatabaseContext database, string? after, int limit) {
         (int table, long from) = EventCursor(after);
         List<(int Table, long Row, EventInput Item)> found = [];
@@ -94,9 +94,15 @@ public static class RestoreEndpoints {
                     foreach (IllnessLog x in await After(database.Illnesses, start, take))
                         found.Add((t, x.ID, Event(x, "ILLNESS", null, x.Note) with { Illness = x.Phase }));
                     break;
-                default:
+                case 4:
                     foreach (NoteLog x in await After(database.Notes, start, take))
                         found.Add((t, x.ID, Event(x, "NOTE", null, x.Text)));
+                    break;
+                default:
+                    foreach (MedicationLog x in await After(database.Medications, start, take))
+                        found.Add((t, x.ID, Event(x, "MEDICATION", x.Amount, x.Note) with {
+                            Medication = new MedicationInput(x.Name, x.Strength, x.Unit), DeletedAt = Time(x.DeletedAtUnixMs),
+                        }));
                     break;
             }
         }
