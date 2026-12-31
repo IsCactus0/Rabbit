@@ -1,6 +1,7 @@
 package com.this_way_up.rabbit.ui.home
 
 import com.this_way_up.rabbit.events.TimelineEvent
+import com.this_way_up.rabbit.pump.untilText
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -34,6 +35,7 @@ import com.this_way_up.rabbit.ui.theme.RabbitShapes
 import com.this_way_up.rabbit.ui.theme.RabbitType
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneId
 import androidx.compose.ui.res.stringResource
 import com.this_way_up.rabbit.R
 import com.this_way_up.rabbit.text.resolve
@@ -59,6 +61,8 @@ fun GlucoseCard(
     onSelectWindow: (GlucoseWindow) -> Unit,
     markers: List<TimelineEvent> = emptyList(),
     periods: List<GlucoseChartPeriod> = emptyList(),
+    /** With an insulin pump: how far its data reaches, shown under the key. */
+    pumpDataUntil: Instant? = null,
     onOpenDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -126,6 +130,14 @@ fun GlucoseCard(
             )
             Spacer(Modifier.height(20.dp))
             ChartKey()
+            if (pumpDataUntil != null) {
+                Text(
+                    stringResource(R.string.pump_data_until, untilText(pumpDataUntil, now.atZone(ZoneId.systemDefault()).toLocalDate())),
+                    style = RabbitType.CardCaption,
+                    color = RabbitColors.ForegroundMiddleGrey,
+                    modifier = Modifier.padding(horizontal = 10.dp),
+                )
+            }
         }
     }
 }

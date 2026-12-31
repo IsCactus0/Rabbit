@@ -46,6 +46,11 @@ import com.this_way_up.rabbit.events.Mood
 import com.this_way_up.rabbit.events.durationText
 import com.this_way_up.rabbit.events.ketoneText
 import com.this_way_up.rabbit.events.spanText
+import com.this_way_up.rabbit.pump.PumpState
+import com.this_way_up.rabbit.pump.amount
+import com.this_way_up.rabbit.pump.insulinInsights
+import com.this_way_up.rabbit.pump.unitsText
+import com.this_way_up.rabbit.pump.untilText
 import com.this_way_up.rabbit.settings.LocalAppSettings
 import com.this_way_up.rabbit.ui.components.*
 import com.this_way_up.rabbit.ui.theme.Icons
@@ -76,21 +81,22 @@ import com.this_way_up.rabbit.text.UiText
 
 /** Explore a Metric's chips, in card order; each index is its card's position below. */
 private val METRICS = listOf(
-    R.string.metric_glucose, R.string.metric_food, R.string.metric_heart_rate, R.string.metric_sleep, R.string.metric_activity,
+    R.string.metric_glucose, R.string.metric_food, R.string.metric_insulin, R.string.metric_heart_rate, R.string.metric_sleep, R.string.metric_activity,
     R.string.metric_exercise, R.string.metric_water, R.string.metric_ketones, R.string.metric_mood, R.string.metric_illness,
 )
 
 // Card positions (the order they're laid out in, and METRICS' order).
 private const val GLUCOSE_CARD = 0
 private const val FOOD_CARD = 1
-private const val HEART_CARD = 2
-private const val SLEEP_CARD = 3
-private const val ACTIVITY_CARD = 4
-private const val EXERCISE_CARD = 5
-private const val WATER_CARD = 6
-private const val KETONES_CARD = 7
-private const val MOOD_CARD = 8
-private const val ILLNESS_CARD = 9
+private const val INSULIN_CARD = 2 // Only with pump data.
+private const val HEART_CARD = 3
+private const val SLEEP_CARD = 4
+private const val ACTIVITY_CARD = 5
+private const val EXERCISE_CARD = 6
+private const val WATER_CARD = 7
+private const val KETONES_CARD = 8
+private const val MOOD_CARD = 9
+private const val ILLNESS_CARD = 10
 
 /**
  * The Insights tab from the Figma "Insights" frame: the range chips, six figures, Explore a Metric (each chip
@@ -102,6 +108,8 @@ fun InsightsScreen(
     onSelectRange: (InsightsRange) -> Unit,
     /** The Food card's After Meals, from the server. */
     mealResponses: MealResponsesState,
+    /** The Insulin card, from the pump's records on the server. */
+    pump: PumpState,
     sessionExplorer: SessionExplorerState,
     onSelectSession: (String) -> Unit,
     onRefreshSessions: () -> Unit,
@@ -140,11 +148,13 @@ fun InsightsScreen(
 
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(stringResource(R.string.insights_explore), style = RabbitType.SectionLabel, color = RabbitColors.ForegroundPrimary)
-                LinkChips(METRICS.map { stringResource(it) }, onClick = { scrollTo(it) })
+                val shown = METRICS.indices.filter { it != INSULIN_CARD || pump.dailyTotals.isNotEmpty() }
+                LinkChips(shown.map { stringResource(METRICS[it]) }, onClick = { scrollTo(shown[it]) })
             }
 
             GlucoseTrendsCard(state, Modifier.tracked(GLUCOSE_CARD))
             FoodCard(state, mealResponses, onLog = { onLogEvent(EventType.MEAL) }, Modifier.tracked(FOOD_CARD))
+            if (pump.dailyTotals.isNotEmpty()) InsulinCard(state, pump, Modifier.tracked(INSULIN_CARD))
             SessionExplorerCard(sessionExplorer, onSelectSession, onRefreshSessions)
             HeartRateCard(state, onSelectHeartRateWindow, Modifier.tracked(HEART_CARD))
             SleepCard(state, Modifier.tracked(SLEEP_CARD))
@@ -580,6 +590,61 @@ private fun FoodCard(state: InsightsState, mealResponses: MealResponsesState, on
     }
 }
 
+/**
+ * Insulin from the pump: each whole day's basal and bolus units, as Glooko calculated them. Selecting a day shows its
+ * figures. In automated mode only daily totals are known, so there's nothing here about when basal was given.
+ */
+@Composable
+private fun InsulinCard(state: InsightsState, pump: PumpState, modifier: Modifier) {
+    val insulin = remember(pump.dailyTotals, state.days) { insulinInsights(pump.dailyTotals, state.days.map { it.date }) }
+    var selected by remember(state.range, insulin.days.size) { mutableStateOf<Int?>(null) }
+    val shown = (selected ?: insulin.days.indexOfLast { it.total != null }).takeIf { it in insulin.days.indices }
+    MetricCard(Icons.Insulin, stringResource(R.string.insulin_title), stringResource(R.string.insulin_subtitle), modifier) {
+        Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.Bottom) {
+            Figure(insulin.averageTotal?.let { amount(it, 1) } ?: "—", stringResource(R.string.insulin_average_total), unit = stringResource(R.string.insulin_unit))
+            Figure(insulin.averageBasal?.let { amount(it, 1) } ?: "—", stringResource(R.string.insulin_average_basal), small = true)
+            Figure(insulin.averageBolus?.let { amount(it, 1) } ?: "—", stringResource(R.string.insulin_average_bolus), small = true)
+        }
+        if (insulin.daysWithTotals == 0) {
+            EmptyChart(stringResource(R.string.insulin_empty), 235.dp)
+        } else {
+            val bars = insulin.days.map { day ->
+                when {
+                    day.total == null -> emptyList()
+                    day.basal != null && day.bolus != null -> listOf(
+                        BarSegment(day.basal.toFloat(), RabbitColors.BackgroundPrimary),
+                        BarSegment(day.bolus.toFloat(), RabbitColors.AccentPrimary),
+                    )
+                    // A total without its split.
+                    else -> listOf(BarSegment(day.total.toFloat(), RabbitColors.ForegroundMiddleGrey))
+                }
+            }
+            val axis = ChartAxis.nice(0f, maxOf(insulin.days.maxOf { it.total ?: 0.0 }.toFloat(), 1f))
+            ChartPanel(padding = PaddingValues(horizontal = 21.dp, vertical = 20.dp)) {
+                BarChart(bars, dayLabels(insulin.days.map { it.date }), axis, { amount(it.toDouble(), 1) }, Modifier.height(215.dp),
+                    selected = shown, onSelect = { selected = it }, selection = BarSelection.Fade, markEmpty = true,
+                    revealKey = listOf(LocalPageEnterKey.current, state.range), revealDelay = RabbitMotion.CHART_STAGGER)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                ChartKey(RabbitColors.BackgroundPrimary, stringResource(R.string.insulin_basal))
+                ChartKey(RabbitColors.AccentPrimary, stringResource(R.string.insulin_bolus))
+            }
+        }
+        val day = shown?.let { insulin.days[it] }
+        Summary(
+            dayLabel(day?.date ?: state.today),
+            day?.total?.let { unitsText(it).resolve() } ?: stringResource(R.string.insulin_no_total),
+            listOf(
+                (day?.basal?.let { amount(it, 2) } ?: "—") to stringResource(R.string.insulin_basal),
+                (day?.bolus?.let { amount(it, 2) } ?: "—") to stringResource(R.string.insulin_bolus),
+                stringResource(R.string.insights_fraction, insulin.daysWithTotals, insulin.days.size) to stringResource(R.string.insulin_days_with),
+            ),
+        )
+        pump.dataUntil?.let { CardNote(stringResource(R.string.pump_data_until, untilText(it, state.today))) }
+        CardNote(stringResource(R.string.insulin_note))
+    }
+}
+
 /** The selected day's meals, to pick which one the after-meal chart shows; each with its rise and time to the highest. */
 @Composable
 private fun MealPicker(
@@ -765,10 +830,10 @@ private fun SleepCard(state: InsightsState, modifier: Modifier) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            SleepKey(RabbitColors.BackgroundPrimary, stringResource(R.string.sleep_stage_deep))
-            SleepKey(RabbitColors.ForegroundMiddleGrey, stringResource(R.string.sleep_stage_light))
-            SleepKey(RabbitColors.AccentPrimary, stringResource(R.string.sleep_stage_rem))
-            SleepKey(RabbitColors.AccentSecondary, stringResource(R.string.sleep_stage_awake))
+            ChartKey(RabbitColors.BackgroundPrimary, stringResource(R.string.sleep_stage_deep))
+            ChartKey(RabbitColors.ForegroundMiddleGrey, stringResource(R.string.sleep_stage_light))
+            ChartKey(RabbitColors.AccentPrimary, stringResource(R.string.sleep_stage_rem))
+            ChartKey(RabbitColors.AccentSecondary, stringResource(R.string.sleep_stage_awake))
         }
         val night = shown?.let { state.days.getOrNull(it) }
         val sleep = night?.sleep
@@ -784,9 +849,9 @@ private fun SleepCard(state: InsightsState, modifier: Modifier) {
     }
 }
 
-/** A key from the design: an 11 dp dot and the stage name in a light grey outline. */
+/** A key from the design: an 11 dp dot and its label in a light grey outline. */
 @Composable
-private fun SleepKey(color: Color, label: String) {
+private fun ChartKey(color: Color, label: String) {
     Row(
         Modifier
             .border(1.dp, RabbitColors.BackgroundMiddleGrey, RabbitShapes.Small)
@@ -887,7 +952,7 @@ private fun ExerciseCard(state: InsightsState, onLog: () -> Unit, modifier: Modi
             }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (category in ExerciseCategory.entries) SleepKey(category.colour, stringResource(category.label))
+            for (category in ExerciseCategory.entries) ChartKey(category.colour, stringResource(category.label))
         }
         val day = shown?.let { days[it] }
         val dayWorkouts = day?.workouts.orEmpty()

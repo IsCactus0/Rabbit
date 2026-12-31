@@ -94,6 +94,12 @@
         <item quantity="other">%1$s units</item>
     </plurals>
     <string name="timeline_insulin_subtitle">Manual insulin entry.</string>
+    <string name="timeline_pump_bolus">Pump bolus</string>
+    <string name="timeline_pump_bolus_subtitle">From the pump.</string>
+    <string name="timeline_pump_bolus_carbs">From the pump, %1$sg carbs entered.</string>
+    <!-- How far the pump's data reaches, e.g. "1:26 pm" -->
+    <string name="pump_data_until">Pump data up to %1$s. Newer doses may be missing.</string>
+    <string name="pump_history_limit">Pump boluses are shown for the last %1$d days only.</string>
     <string name="timeline_ketones">Ketones</string>
     <string name="timeline_ketones_value">%1$s mmol/L</string>
     <string name="timeline_ketones_subtitle">Blood ketone reading.</string>
@@ -402,6 +408,7 @@
     <!-- Insights -->
     <string name="metric_glucose">Glucose</string>
     <string name="metric_food">Food</string>
+    <string name="metric_insulin">Insulin</string>
     <string name="metric_heart_rate">Heart Rate</string>
     <string name="metric_sleep">Sleep</string>
     <string name="metric_activity">Activity</string>
@@ -460,6 +467,18 @@
     <string name="glucose_trends">GLUCOSE TRENDS</string>
     <string name="glucose_trends_subtitle">Daily range and average.</string>
     <!-- Insights: the Food card (logged meals, and glucose after them). Neutral wording: what the readings show, never good or bad. -->
+    <string name="insulin_title">Insulin</string>
+    <string name="insulin_subtitle">Daily units from your pump.</string>
+    <string name="insulin_unit">U</string>
+    <string name="insulin_average_total">Average a day.</string>
+    <string name="insulin_average_basal">Basal.</string>
+    <string name="insulin_average_bolus">Bolus.</string>
+    <string name="insulin_basal">Basal</string>
+    <string name="insulin_bolus">Bolus</string>
+    <string name="insulin_days_with">Days with totals</string>
+    <string name="insulin_no_total">No total</string>
+    <string name="insulin_empty">No pump totals for these days yet.</string>
+    <string name="insulin_note">Totals come from Glooko and can change as your pump uploads. Insulin you logged by hand isn’t included. Don’t use this to decide doses: check your pump.</string>
     <string name="food_title">Food</string>
     <string name="food_subtitle">Carbohydrate from your logged meals, and glucose after them.</string>
     <string name="food_unit_grams">g</string>

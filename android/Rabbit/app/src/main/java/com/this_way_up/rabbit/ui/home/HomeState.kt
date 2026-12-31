@@ -53,6 +53,10 @@ data class HomeState(
     val sleepEvents: List<TimelineEvent> = emptyList(),
     /** Everything logged from the Log Event sheet, newest first. */
     val loggedEvents: List<TimelineEvent> = emptyList(),
+    /** The insulin pump's boluses, from the Rabbit server. */
+    val pumpEvents: List<TimelineEvent> = emptyList(),
+    /** How far the pump's data reaches; it arrives hours late. Null without a pump. */
+    val pumpDataUntil: Instant? = null,
     /** Workouts and sleep from Health Connect in the last 36 hours, shaded on the glucose chart. */
     val healthPeriods: List<GlucoseChartPeriod> = emptyList(),
     /** Illness periods from the Log Event sheet (an unresolved one has no end), shaded on the glucose chart. */
@@ -75,11 +79,11 @@ data class HomeState(
     val glucoseTrend: GlucoseTrend? get() = glucoseTrend(glucoseDay)
 
     /**
-     * Logged events marked on the glucose chart: meals, insulin, ketones, mood, illness and notes. Drinks are left
+     * Logged events marked on the glucose chart: meals, insulin (pump boluses too), ketones, mood, illness and notes. Drinks are left
      * out (a smart bottle can log dozens a day) and activity is shown as its workout's shaded region instead.
      */
     val glucoseMarkers: List<TimelineEvent>
-        get() = loggedEvents.filter { it.kind in GLUCOSE_MARKER_KINDS }
+        get() = loggedEvents.filter { it.kind in GLUCOSE_MARKER_KINDS } + pumpEvents
 
     /**
      * The Feeling Better card shows while an illness is unresolved, unless "Not yet" was tapped for this same
@@ -95,7 +99,7 @@ data class HomeState(
     /** Everything shaded on the glucose chart: illness, sleep and workouts. */
     val chartPeriods: List<GlucoseChartPeriod> get() = illnessPeriods + healthPeriods
 
-    /** Newest first: logged events and sleep together. */
+    /** Newest first: logged events, pump boluses and sleep together. */
     val recentEvents: List<TimelineEvent>
-        get() = (loggedEvents + sleepEvents).sortedByDescending { it.time }.take(RECENT_EVENTS)
+        get() = (loggedEvents + pumpEvents + sleepEvents).sortedByDescending { it.time }.take(RECENT_EVENTS)
 }

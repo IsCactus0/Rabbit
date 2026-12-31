@@ -323,6 +323,15 @@ class RabbitApiClient(
         client.newCall(request).execute().use { response -> parseAnalyticsEpisode(JSONObject(successBody(response))) }
     }
 
+    /** GET /api/pump/insulin: the insulin pump's boluses and daily totals from the last [days] days. A server without it gives a 404. */
+    suspend fun getPumpInsulin(days: Int): PumpInsulin = withContext(Dispatchers.IO) {
+        require(days in 1..31)
+        val url = "${baseUrl.trimEnd('/')}/api/pump/insulin".toHttpUrl().newBuilder()
+            .addQueryParameter("days", days.toString()).build()
+        val request = Request.Builder().url(url).header("X-Rabbit-Key", apiKey).get().build()
+        client.newCall(request).execute().use { response -> parsePumpInsulin(JSONObject(successBody(response))) }
+    }
+
     /**
      * GET /api/glucose?hours=[hours] (1–744, i.e. up to 31 days): the server's stored glucose readings from the last [hours], oldest
      * first. Readings without a usable value are skipped.

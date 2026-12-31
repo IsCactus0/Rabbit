@@ -34,6 +34,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.compose.ui.res.stringResource
 import com.this_way_up.rabbit.R
+import com.this_way_up.rabbit.text.resolve
 import androidx.compose.ui.res.pluralStringResource
 
 /** The History tab from the Figma "History" frame: the date selector, filter chips and the day's Timeline. */
@@ -75,6 +76,14 @@ fun HistoryScreen(
                             ({ onOpenMeal(event.id) }) else null)
                     }
                 }
+            }
+            state.pumpNote?.let { note ->
+                Text(
+                    note.resolve(),
+                    style = RabbitType.RowSubtitle,
+                    color = RabbitColors.ForegroundMiddleGrey,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                )
             }
         }
     }

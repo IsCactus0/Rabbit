@@ -40,6 +40,7 @@ import com.this_way_up.rabbit.data.remote.ServerSyncViewModel
 import com.this_way_up.rabbit.events.EventType
 import com.this_way_up.rabbit.notifications.Notifications
 import com.this_way_up.rabbit.notifications.Reminders
+import com.this_way_up.rabbit.pump.PumpViewModel
 import com.this_way_up.rabbit.settings.AppSettingsStore
 import com.this_way_up.rabbit.settings.LocalAppSettings
 import com.this_way_up.rabbit.ui.components.FooterHeight
@@ -71,6 +72,7 @@ class MainActivity : ComponentActivity() {
     private val insightsViewModel: InsightsViewModel by viewModels()
     private val sessionExplorerViewModel: SessionExplorerViewModel by viewModels()
     private val mealResponsesViewModel: MealResponsesViewModel by viewModels()
+    private val pumpViewModel: PumpViewModel by viewModels()
     private val mealLogViewModel: MealLogViewModel by viewModels()
     private val serverSyncViewModel: ServerSyncViewModel by viewModels()
     /** Set when a reminder notification is tapped: the Log Event sheet opens on this type. */
@@ -96,7 +98,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(LocalAppSettings provides settings) {
                     RabbitApp(
                         healthViewModel, homeViewModel, historyViewModel, insightsViewModel, mealResponsesViewModel, sessionExplorerViewModel,
-                        serverSyncViewModel, mealLogViewModel,
+                        serverSyncViewModel, mealLogViewModel, pumpViewModel,
                         logRequest = logRequest.value,
                         onLogRequestHandled = { logRequest.value = null },
                     )
@@ -121,10 +123,12 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         homeViewModel.onAppForeground()
+        pumpViewModel.onAppForeground()
     }
 
     override fun onStop() {
         homeViewModel.onAppBackground()
+        pumpViewModel.onAppBackground()
         super.onStop()
     }
 }
@@ -149,6 +153,7 @@ private fun RabbitApp(
     sessionExplorer: SessionExplorerViewModel,
     server: ServerSyncViewModel,
     meals: MealLogViewModel,
+    pump: PumpViewModel,
     logRequest: EventType?,
     onLogRequestHandled: () -> Unit,
 ) {
@@ -290,7 +295,7 @@ private fun RabbitApp(
                     CompositionLocalProvider(LocalPageEnterKey provides enterKeys[page]) {
                     when (Tab.entries[page]) {
                         Tab.TODAY -> HomeScreen(
-                            state = home.state,
+                            state = home.state.copy(pumpEvents = pump.state.events, pumpDataUntil = pump.state.dataUntil),
                             onSelectWindow = home::selectWindow,
                             onConnect = health::syncNow,
                             connecting = health.busy,
@@ -303,7 +308,7 @@ private fun RabbitApp(
                             onDismissIllness = home::dismissIllnessPrompt,
                         )
                         Tab.HISTORY -> HistoryScreen(
-                            history.state,
+                            history.state.copy(pump = pump.state.events, pumpDataUntil = pump.state.dataUntil),
                             onPreviousDay = history::previousDay,
                             onNextDay = history::nextDay,
                             onSelectDate = history::selectDate,
@@ -319,6 +324,7 @@ private fun RabbitApp(
                                 sessionExplorer.refresh(range.days)
                             },
                             mealResponses = mealResponses.state,
+                            pump = pump.state,
                             sessionExplorer = sessionExplorer.state,
                             onSelectSession = sessionExplorer::selectSession,
                             onRefreshSessions = { sessionExplorer.refresh(insights.state.range.days, force = true) },

@@ -127,6 +127,7 @@ fun HomeScreen(
                 onOpenDetails = onOpenGlucose,
                 markers = state.glucoseMarkers,
                 periods = state.chartPeriods,
+                pumpDataUntil = state.pumpDataUntil,
             )
         }
 

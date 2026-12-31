@@ -19,6 +19,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import com.this_way_up.rabbit.events.pendingTimeline
 import com.this_way_up.rabbit.health.write.ManualHealthLog
+import com.this_way_up.rabbit.pump.PUMP_DAYS
+import com.this_way_up.rabbit.pump.untilText
+import com.this_way_up.rabbit.text.UiText
+import com.this_way_up.rabbit.text.text
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
@@ -53,6 +57,10 @@ data class HistoryState(
     val logged: List<TimelineEvent> = emptyList(),
     /** Sleep sessions that ended on [date]. */
     val sleep: List<TimelineEvent> = emptyList(),
+    /** The insulin pump's boluses for the last [PUMP_DAYS] days, from the Rabbit server. */
+    val pump: List<TimelineEvent> = emptyList(),
+    /** How far the pump's data reaches; it arrives hours late. Null without a pump. */
+    val pumpDataUntil: Instant? = null,
 ) {
     val canGoForward: Boolean get() = date < today
 
@@ -60,9 +68,24 @@ data class HistoryState(
     val events: List<TimelineEvent>
         get() {
             val zone = ZoneId.systemDefault()
-            val day = logged.filter { it.time.atZone(zone).toLocalDate() == date } + sleep
+            val day = (logged + pump).filter { it.time.atZone(zone).toLocalDate() == date } + sleep
             val kinds = filter.kinds
             return day.filter { kinds == null || it.kind in kinds }.sortedByDescending { it.time }
+        }
+
+    /**
+     * What the selected day can't show of the pump: doses after its data runs out, or everything on a day further
+     * back than Rabbit fetches. Null when the day is complete, or insulin isn't what's being looked at.
+     */
+    val pumpNote: UiText?
+        get() {
+            val until = pumpDataUntil ?: return null
+            if (filter != HistoryFilter.ALL && filter != HistoryFilter.INSULIN) return null
+            return when {
+                date < today.minusDays(PUMP_DAYS - 1L) -> text(R.string.pump_history_limit, PUMP_DAYS)
+                date >= until.atZone(ZoneId.systemDefault()).toLocalDate() -> text(R.string.pump_data_until, untilText(until, today))
+                else -> null
+            }
         }
 }
 
